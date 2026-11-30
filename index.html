@@ -58,6 +58,7 @@ main{padding:0 0 130px}
 .th>div,.th svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .tag{position:absolute;left:6px;top:6px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;background:#6e1022e6;color:#fff;z-index:1}.tag.hot{left:auto;right:6px;background:#c2410ce6}
 .rf{position:absolute;left:0;right:0;bottom:0;z-index:1;font-size:9.5px;line-height:1;padding:12px 0 5px;text-align:center;color:#fff;background:linear-gradient(#0000,#0009);letter-spacing:.02em}
+.gcard{padding:10px 4px 6px}.gcard>.row{padding:0 0 6px}.vl{margin:4px 0 0 118px;border-top:1px solid var(--line)}.vr{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}.vr .vn{flex:1;min-width:0;font-size:15px;line-height:1.3}.vr .vn small{display:block;font-size:12px;color:var(--mute)}.vr .vn i{font-style:normal;font-size:10.5px;font-weight:700;padding:0 6px;border-radius:99px;background:#6e1022;color:#fff;margin-left:5px;vertical-align:1px}.vr .vp{font-weight:700;font-size:14px;color:var(--red2);white-space:nowrap;font-variant-numeric:tabular-nums}.vr .stp button{width:32px;height:32px}
 .olist{display:flex;flex-direction:column;gap:6px}.olist button{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;border:1.5px solid var(--line);background:var(--page);border-radius:14px;padding:10px 14px;font-size:15px;cursor:pointer;min-height:46px;color:inherit;transition:all .25s var(--spring)}.olist button em{font-style:normal;font-weight:700;white-space:nowrap}.olist button i{font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;background:#6e1022;color:#fff;margin-left:6px}.olist button small{display:block;font-size:12px;opacity:.7;margin-top:2px}.olist button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .info{display:flex;flex-direction:column;min-height:104px;padding-top:2px}
 .nm{font-size:16px;font-weight:700;line-height:1.3}
@@ -427,10 +428,10 @@ const num=p=>typeof p==='number'?p:(parseFloat(p)||null);
 const key=it=>it.cid+'|'+it.ms+'|'+it.gt;
 const byKey={};ITEMS.forEach(it=>byKey[key(it)]=it);
 // ===== 同一道菜的不同口味合并成一行（跟纸质菜单一致） =====
-const GN={'':['椰浆饭','Nasi Lemak','Nasi Lemak'],'Roti Canai 印度煎饼':['印度煎饼','Roti Canai','Roti Canai'],'Roti Sarang Burung 鸟巢煎饼':['鸟巢煎饼',"Bird's Nest Roti",'Roti Sarang Burung'],'Murtabak 夹馅大煎饼':['夹馅大煎饼','Murtabak','Murtabak'],'Naan 印度烤馕':['印度烤馕','Naan','Naan'],'Capati 全麦薄饼':['全麦薄饼','Chapati','Capati'],
+const GN={'Roti Canai 印度煎饼':['印度煎饼','Roti Canai','Roti Canai'],'Roti Sarang Burung 鸟巢煎饼':['鸟巢煎饼',"Bird's Nest Roti",'Roti Sarang Burung'],'Murtabak 夹馅大煎饼':['夹馅大煎饼','Murtabak','Murtabak'],'Naan 印度烤馕':['印度烤馕','Naan','Naan'],'Capati 全麦薄饼':['全麦薄饼','Chapati','Capati'],
 'Tosai 多萨脆饼':['多萨脆饼','Thosai','Tosai'],'Uthappam 厚米饼':['厚米饼','Uthappam','Uthappam'],'Appom Special 碗形米饼':['碗形米饼','Appam','Appom Special'],'Nasi Goreng 炒饭':['嘛嘛炒饭','Mamak fried rice','Nasi Goreng'],'Mee / Bihun / Kuey Teow 炒面 / 米粉 / 粿条':['炒面 / 米粉 / 粿条','Fried noodles','Mee / Bihun / Kuey Teow Goreng'],
-'Maggi 美极快熟面':['美极快熟面','Maggi noodles','Maggi'],'Roti Bakar 烤面包':['烤面包','Toast','Roti Bakar'],'Roti Steam 蒸面包':['蒸面包','Steamed bread','Roti Steam'],'Telur 半熟蛋（1套 2颗）':['半熟蛋（1套 2颗）','Half-boiled eggs (2)','Telur ½ Masak'],'Buldak 三养火鸡面':['三养火鸡面','Buldak noodles','Buldak'],
-'Add On 加料':['加料','Add-ons','Tambahan'],'Rojak 罗惹（花生酱拌炸物）':['罗惹','Rojak','Rojak'],'Nasi Goreng 马来炒饭':['马来炒饭','Malay fried rice','Nasi Goreng'],'Sup Melayu 马来汤':['马来汤','Malay soups','Sup Melayu'],'冬阴功汤 面 / 米粉 / 粿条':['冬阴功汤面','Tom yam noodle soup','Mee / Bihun / Kuey Teow Sup Tomyam'],
+'Maggi 美极快熟面':['美极快熟面','Maggi noodles','Maggi'],
+'Nasi Goreng 马来炒饭':['马来炒饭','Malay fried rice','Nasi Goreng'],'冬阴功汤 面 / 米粉 / 粿条':['冬阴功汤面','Tom yam noodle soup','Mee / Bihun / Kuey Teow Sup Tomyam'],
 '炒 面 / 米粉 / 美极 / 粿条':['马来炒面','Malay fried noodles','Mee / Bihun / Maggi / Kuey Teow Goreng'],'Ayam / Daging 鸡 / 牛肉':['鸡 / 牛肉','Chicken / Beef','Ayam / Daging'],'Udang / Sotong 虾 / 鱿鱼':['虾 / 鱿鱼','Prawn / Squid','Udang / Sotong']};
 const gkOf=it=>!it.drink&&GN[it.gt]&&(it.gt||it.cid==='nl')?'G|'+it.cid+'|'+it.gt:null;
 const GRP={};ITEMS.forEach(it=>{const g=gkOf(it);if(g)(GRP[g]=GRP[g]||{k:g,cid:it.cid,gt:it.gt,items:[]}).items.push(it)});
@@ -529,13 +530,13 @@ function rowHTML(it){const k=key(it),c=cnt(it),p=num(it.p);
  return `<div class="row" data-open="${k}"><div class="th">${photo(it)}${hasPhoto(it)?`<span class="rf">${u('ref2')}</span>`:''}${it.rec?`<span class="tag">${t('rec')}</span>`:''}${it.hot?`<span class="tag hot">${t('hot')}</span>`:''}</div>
  <div class="info"><span class="nm">${dispName(it)}</span>${lang==='ms'?'':`<span class="ms">${msName(it)}</span>`}
  <div class="pr"><div class="price"><b>${p===null?it.p:'RM'+f(it.p)}${it.from?`<small>${u('from')}</small>`:''}</b>${fx&&p!==null?`<span>${yuan(p)}</span>`:''}</div>${stepper(k,c)}</div></div></div>`}
-function grpHTML(g){const it=gRep(g),c=cntK(g.k);
- return `<div class="row" data-open="${g.k}"><div class="th">${photo(it)}${hasPhoto(it)?`<span class="rf">${u('ref2')}</span>`:''}${g.rec?`<span class="tag">${t('rec')}</span>`:''}${g.hot?`<span class="tag hot">${t('hot')}</span>`:''}</div>
- <div class="info"><span class="nm">${gName(g)}</span>${lang==='ms'?'':`<span class="ms">${GN[g.gt][2]}</span>`}
- <div class="pr"><div class="price"><b>${g.min===null?'':'RM'+f(g.min)}${g.from?`<small>${u('from')}</small>`:''}</b></div>${stepper(g.k,c)}</div></div></div>`}
+function grpHTML(g){const it=gRep(g);
+ return `<div class="gcard"><div class="row" data-open="${key(it)}"><div class="th">${photo(it)}${hasPhoto(it)?`<span class="rf">${u('ref2')}</span>`:''}${g.hot?`<span class="tag hot">${t('hot')}</span>`:''}</div>
+ <div class="info"><span class="nm">${gName(g)}</span>${lang==='ms'?'':`<span class="ms">${GN[g.gt][2]}</span>`}<div class="pr"><div class="price"><b>${g.min===null?'':'RM'+f(g.min)}${g.from?`<small>${u('from')}</small>`:''}</b></div></div></div></div>
+ <div class="vl">${g.vis.map(x=>{const k=key(x),p=num(x.p);return `<div class="vr" data-open="${k}"><div class="vn">${lang==='ms'?x.ms:optLabel(x)}${x.rec?`<i>${t('rec')}</i>`:''}${lang!=='ms'?`<small>${x.ms}</small>`:''}</div><span class="vp">${p===null?x.p:'RM'+f(x.p)}</span>${stepper(k,cnt(x))}</div>`}).join('')}</div></div>`}
 function draw(){const q=$('#q').value.trim().toLowerCase();let n=0;
  const h=CATS.map(c=>{const its=ITEMS.filter(it=>it.cid===c.id&&(ok(it,q)||(gkOf(it)&&q&&GN[it.gt].join(' ').toLowerCase().includes(q)&&ok(it,''))));
-  const units=[],seen=new Set();its.forEach(it=>{const g=gkOf(it);if(g){if(!seen.has(g)){seen.add(g);units.push({g:GRP[g],gt:it.gt,p:GRP[g].min})}}else units.push({it,gt:it.gt,p:num(it.p)})});
+  const units=[],seen=new Set();its.forEach(it=>{const g=gkOf(it);if(g){if(!seen.has(g)){seen.add(g);GRP[g].vis=its.filter(x=>gkOf(x)===g);units.push({g:GRP[g],gt:it.gt,p:GRP[g].min})}}else units.push({it,gt:it.gt,p:num(it.p)})});
   n+=units.length;if(!units.length)return'';const html=u2=>u2.g?grpHTML(u2.g):rowHTML(u2.it);
   let body;if(F.sort)body=units.slice().sort((a,b)=>{const x=a.p,y=b.p;if(x===null)return 1;if(y===null)return -1;return (x-y)*F.sort}).map(html).join('');
   else{const subs=new Set(units.filter(x=>!x.g&&x.gt).map(x=>x.gt));const multi=new Set(units.map(x=>x.gt)).size>1;let prev=null;
@@ -546,7 +547,7 @@ const rv='IntersectionObserver' in window&&!RM?new IntersectionObserver(es=>es.f
 function reveal(){if(!rv)return;let i=0;document.querySelectorAll('#out .row').forEach(r=>{const b=r.getBoundingClientRect();if(b.top<innerHeight)return;r.classList.add('wait');r.style.transitionDelay=(i++%3)*50+'ms';rv.observe(r)})}
 function refreshRow(k){const ks=[k];const it=byKey[k];if(it&&gkOf(it))ks.push(gkOf(it));ks.forEach(x=>document.querySelectorAll(`#out [data-open="${CSS.escape(x)}"] .stp`).forEach(s=>{s.outerHTML=stepper(x,cntK(x))}))}
 $('#out').addEventListener('click',e=>{
- let b=e.target.closest('[data-pl]');if(b){if(GRP[b.dataset.pl]){openDetail(b.dataset.pl);return}const it=byKey[b.dataset.pl];addLine(it,{});fly(b.closest('.row').querySelector('.th'));refreshRow(b.dataset.pl);return}
+ let b=e.target.closest('[data-pl]');if(b){if(GRP[b.dataset.pl]||(byKey[b.dataset.pl]&&byKey[b.dataset.pl].v)){openDetail(b.dataset.pl);return}const it=byKey[b.dataset.pl];addLine(it,{});const gc=b.closest('.gcard,.row');fly(gc&&gc.querySelector('.th'));refreshRow(b.dataset.pl);return}
  b=e.target.closest('[data-mn]');if(b){removeOne(b.dataset.mn);refreshRow(b.dataset.mn);return}
  b=e.target.closest('[data-open]');if(b)openDetail(b.dataset.open)});
 
