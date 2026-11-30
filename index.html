@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Famous Nasi Kandar Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 热情实用，像店里那本菜单夹被翻译成了中文
+   IDEA: 餐厅自己的酒红烫金菜单，每道菜配店家原图
+   PICTURE: 带照片的菜品卡片网格，就是页面本身
+   COLOUR and TYPE: 酒红 #7a1426 + 烫金 #c99a3c，马来文统一用红色粗体；Noto Serif SC 标题 + Noto Sans SC 正文
+   LAYOUT: 顶部横幅 → 吸顶筛选条 → 分类卡片网格 → 底部点单条 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf6ee,#1a0d10);--card:light-dark(#fff,#26151a);--ink:light-dark(#2a1416,#f3e7dc);
+--mute:light-dark(#7d6560,#b9a39b);--red:#7a1426;--red2:light-dark(#7a1426,#e2687d);--gold:light-dark(#a87a22,#e0b85c);
+--line:light-dark(#eadcc8,#3d262c);--chip:light-dark(#f4e6d0,#3a2228)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif SC",serif;margin:0;line-height:1.15;text-wrap:balance}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--red);color:#fbeedb;padding:max(26px,env(safe-area-inset-top)) max(5vw,16px) 26px;
+ background-image:radial-gradient(circle at 85% 20%,#9a2236 0,transparent 55%),repeating-linear-gradient(90deg,#c99a3c55 0 2px,transparent 2px 14px);background-size:auto,100% 6px;background-repeat:no-repeat,repeat-x;background-position:0 0,0 100%}
+.top h1{font-size:clamp(28px,5vw,46px);font-weight:900}
+.top p{margin:8px 0 0;color:#ecd6bd;max-width:64ch}
+.strip{display:flex;gap:8px;margin-top:18px;overflow-x:auto;padding-bottom:4px}
+.strip .si{flex:none;width:100px;height:75px;border-radius:12px;overflow:hidden;border:2px solid #c99a3c}.strip .si svg{display:block;width:100%;height:100%}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.tools .wrap{display:grid;gap:8px}
+#q{font:16px "Noto Sans SC",sans-serif;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;width:100%}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chips button{flex:none;font:14px "Noto Sans SC";padding:7px 12px;border-radius:99px;border:1.5px solid transparent;background:var(--chip);color:var(--ink);cursor:pointer;min-height:36px;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--red);color:#fff}
+.chips.f button{background:none;border-color:var(--line)}.chips.f button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1a0d10}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.band{padding:8px max(5vw,16px) 110px}
+.cat{margin-top:30px;scroll-margin-top:150px}
+.cat h2{font-size:clamp(24px,3.4vw,32px);color:var(--red2)}.cat h2 small{font:500 15px "Noto Sans SC";color:var(--mute);margin-left:8px}
+.note{color:var(--mute);font-size:15px;margin:4px 0 6px;max-width:70ch}
+.sub{font-weight:700;margin:18px 0 8px;color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:12px}
+@media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.cd{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.ph{position:relative;aspect-ratio:4/3;background:var(--chip)}
+.ph img,.ph svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fav{position:absolute;top:6px;right:6px;width:38px;height:38px;border-radius:99px;border:0;background:#0006;color:#fff;font-size:19px;cursor:pointer;line-height:1}
+.fav[aria-pressed=true]{background:#c99a3c;color:#2a1416}
+.badge{position:absolute;left:6px;top:6px;display:flex;gap:4px}
+.badge span{font-size:12px;padding:2px 8px;border-radius:99px;background:#7a1426;color:#fff}
+.badge span.hot{background:#c2410c}
+.bd{padding:9px 10px 10px;display:flex;flex-direction:column;gap:2px;flex:1}
+.zh{font-weight:700;line-height:1.35}
+.ms{display:flex;align-items:center;gap:2px;color:var(--red2);font-weight:700;font-size:14px;line-height:1.3;border:0;background:none;padding:2px 0;text-align:left;cursor:pointer;font-family:"Noto Sans SC"}
+.ms svg{flex:none;color:var(--gold)}
+.pr{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:6px}
+.pr b{font-variant-numeric:tabular-nums;white-space:nowrap}.pr b small{font-weight:400;color:var(--mute);font-size:12px}
+.add{flex:none;min-width:44px;height:40px;border-radius:11px;border:0;background:var(--red);color:#fff;font:700 17px "Noto Sans SC";cursor:pointer;padding:0 10px}
+.tips{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.box h3{font-size:20px;margin-bottom:8px}.box ul{margin:0;padding-left:1.1em}.box li{margin:5px 0}
+.m{font-weight:700;color:var(--red2)}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+.foot{color:var(--mute);font-size:13px;margin-top:28px}
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));z-index:20;width:min(560px,calc(100% - 24px))}
+#barOpen{width:100%;display:flex;align-items:center;gap:12px;border:0;border-radius:16px;background:var(--red);color:#fff;padding:12px 18px;font:700 16px "Noto Sans SC";box-shadow:0 10px 30px #0004;cursor:pointer;min-height:56px}
+#barOpen i{font-style:normal;background:#c99a3c;color:#2a1416;border-radius:99px;min-width:28px;padding:2px 8px}
+#barOpen span:last-child{margin-left:auto;color:#f0cfa3}
+.ov{position:fixed;inset:0;z-index:30;background:#0007;display:flex;align-items:flex-end;justify-content:center}
+.pane{background:var(--bg);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px max(18px,4vw) max(24px,env(safe-area-inset-bottom))}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-18px;background:var(--bg);padding:6px 0 10px;z-index:1}
+.hd h2{font-size:24px}
+.x{border:0;background:var(--chip);color:var(--ink);width:44px;height:44px;border-radius:12px;font-size:22px;cursor:pointer}
+.ln{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ln .th{width:56px;height:56px;border-radius:10px;overflow:hidden;position:relative;background:var(--chip)}
+.ln .th img,.ln .th svg{width:100%;height:100%;object-fit:cover;display:block}
+.lt b{display:block;font-size:18px;color:var(--red2)}.lt span{font-size:13px;color:var(--mute)}
+.lc{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:6px 10px;font:14px "Noto Sans SC";cursor:pointer;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.qty{display:flex;align-items:center;gap:8px;margin-left:auto}
+.qty button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.qty b{min-width:1.4em;text-align:center}.lp{white-space:nowrap;font-weight:700;min-width:5.2em;text-align:right}
+#opts{display:grid;gap:8px;margin:16px 0;padding:14px;border-radius:14px;background:var(--chip)}
+#opts label{display:flex;align-items:center;gap:8px;min-height:32px}
+#opts input[type=checkbox],#opts input[type=radio]{width:20px;height:20px;accent-color:#7a1426}
+#opts .r{display:flex;flex-wrap:wrap;gap:6px 18px}
+#meja{width:5em;font:16px "Noto Sans SC";padding:6px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:1.5px solid var(--red2);background:none;color:var(--red2);border-radius:12px;padding:10px 16px;font:700 15px "Noto Sans SC";cursor:pointer;min-height:44px}
+.btn.solid{background:var(--red);border-color:var(--red);color:#fff}
+#sum2{color:var(--mute);font-size:14px;margin:0 0 10px}
+#card{position:fixed;inset:0;z-index:40;background:#fffdf8;color:#1c0d0f;overflow:auto;padding:max(18px,env(safe-area-inset-top)) max(18px,5vw) 30px}
+#card .top2{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#card .hello{font:700 22px "Noto Sans SC";color:#7a1426}
+.cl{display:flex;gap:12px;width:100%;text-align:left;border:0;border-bottom:2px solid #eadcc8;background:none;color:inherit;padding:14px 0;cursor:pointer;font-family:"Noto Sans SC";align-items:center}
+.cq{font:900 clamp(30px,8vw,44px)/1 "Noto Serif SC";color:#a87a22;min-width:1.6em}
+.cl b{display:block;font-size:clamp(26px,7vw,40px);line-height:1.15;font-weight:700}
+.cl small{display:block;font-size:14px;color:#7d6560;margin-top:4px}
+.cl .th{flex:none;width:64px;height:64px;border-radius:12px;overflow:hidden;margin-left:auto;position:relative}
+.cl .th img,.cl .th svg{width:100%;height:100%;object-fit:cover;display:block}
+#cardEx{font:700 clamp(20px,5vw,28px) "Noto Sans SC";margin:18px 0 6px}
+#cardSay{color:#7d6560;font-size:15px;margin:0 0 16px}
+#card .x{background:#f4e6d0;color:#1c0d0f}
+#card .btn{border-color:#7a1426;color:#7a1426}#card .btn.solid{color:#fff}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;z-index:50;background:#2a1416;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;max-width:90vw}
+.langs{display:flex;gap:6px;justify-content:flex-end;margin-bottom:14px;flex-wrap:wrap}
+.langs button{border:1.5px solid #e9c98a;background:none;color:#fbeedb;border-radius:99px;padding:6px 14px;font:600 14px "Noto Sans SC";min-height:38px;cursor:pointer}
+.langs button[aria-pressed=true]{background:#c99a3c;border-color:#c99a3c;color:#2a1416}
+.art{position:absolute;inset:0}.art svg{width:100%;height:100%;display:block}
+.cd{transition:transform .15s,box-shadow .15s}.cd:hover{transform:translateY(-2px);box-shadow:0 8px 20px #0001}
+.add.on{background:#c99a3c;color:#2a1416;font-size:14px}
+#cardTot{font:900 clamp(24px,6vw,32px) "Noto Serif SC";color:#7a1426;margin:0 0 8px}
+@media(prefers-reduced-motion:no-preference){
+.add.pop{animation:pop .35s ease}@keyframes pop{40%{transform:scale(1.18)}}
+#barOpen.bump{animation:bump .4s ease}@keyframes bump{30%{transform:translateY(-6px)}}
+.cd{animation:rise .35s ease both}@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+#sheet .pane{animation:up .28s ease}@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.cl{animation:rise .3s ease both}
+.art svg{animation:fade .4s ease}@keyframes fade{from{opacity:0}}}
+[hidden]{display:none!important}
+
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<div class="langs" id="langs" role="group" aria-label="Language"></div>
+<h1 id="h1"></h1>
+<p id="intro"></p>
+<div class="strip" id="strip"></div>
+</div></header>
+
+<div class="tools"><div class="wrap">
+ <input id="q" type="search" placeholder="搜中文或马来文，如：炒饭 / goreng / 奶茶" aria-label="搜索菜单">
+ <div class="chips" id="cats"></div>
+ <div class="chips f" id="flt"></div>
+</div></div>
+
+<main class="band"><div class="wrap">
+ <div id="out"></div>
+ <p class="empty" id="none" hidden>没有符合条件的菜，放宽一下筛选试试。</p>
+
+ <div class="tips" id="tips"></div>
+ <p class="foot" id="foot"></p>
+</div></main>
+
+<div id="bar" hidden><button type="button" id="barOpen"><span id="barL"></span><i id="barN">0</i><span id="barT"></span></button></div>
+
+<div class="ov" id="sheet" hidden role="dialog" aria-modal="true" aria-label="我的点单"><div class="pane">
+ <div class="hd"><h2 id="myT"></h2><button class="x" id="closeSheet" type="button" aria-label="关闭">×</button></div>
+ <div id="lines"></div>
+ <div id="opts">
+  <label><input type="checkbox" id="optManis"> <span id="lManis"></span> <span class="m">Kurang manis</span></label>
+  <label><input type="checkbox" id="optPedas"> <span id="lPedas"></span> <span class="m">Kurang pedas</span></label>
+  <label><input type="checkbox" id="optTak"> <span id="lTak"></span> <span class="m">Tak nak pedas</span></label>
+  <div class="r"><label><input type="radio" name="where" value="sini"> <span id="lSini"></span></label><label><input type="radio" name="where" value="bungkus"> <span id="lBungkus"></span></label></div>
+  <label><span id="lMeja"></span> <input id="meja" inputmode="numeric" maxlength="4"></label>
+ </div>
+ <p id="sum2"></p>
+ <div class="acts"><button class="btn solid" type="button" id="showCard"></button><button class="btn" type="button" id="clear"></button><button class="btn" type="button" id="undo" hidden></button></div>
+</div></div>
+
+<div id="card" hidden role="dialog" aria-modal="true" aria-label="给服务员看的点单">
+ <div class="top2"><span class="hello">Hai, saya nak order:</span><button class="x" id="cardClose" type="button" aria-label="返回">×</button></div>
+ <div id="cardLines"></div>
+ <p id="cardEx"></p><p id="cardTot"></p>
+ <p id="cardSay"></p>
+ <div class="acts"><button class="btn solid" type="button" id="speakAll"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="vertical-align:-4px"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg> <span id="speakTxt"></span></button><button class="btn" type="button" id="copy"></button></div>
+ <p id="tapline" style="color:#7d6560;font-size:13px;margin-top:14px"></p>
+</div>
+<div id="toast" hidden role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const f=n=>typeof n==='number'?n.toFixed(2):n;
+const MENU=[
+{id:'nl',zh:'椰浆饭',ms:'Nasi Lemak',note:'马来西亚国民早餐：椰浆煮的饭 + 参巴辣酱 + 江鱼仔花生 + 蛋 + 黄瓜',g:[[null,[
+['Nasi Lemak Biasa','原味椰浆饭',4.5,1],['Nasi Lemak Ayam Goreng','炸鸡椰浆饭',9.9,1],['Nasi Lemak Ayam Sambal','参巴辣鸡椰浆饭',9.9],['Nasi Lemak Ayam Rendang','仁当咖喱鸡椰浆饭',9.9,1],['Nasi Lemak Daging Rendang','仁当牛肉椰浆饭',10.9,1],['Nasi Lemak Kambing','羊肉椰浆饭',14.9],['Nasi Lemak Ikan Sambal','参巴辣鱼椰浆饭',10.9],['Nasi Lemak Udang Sambal','参巴辣虾椰浆饭','14–18'],['Nasi Lemak Sotong','鱿鱼椰浆饭','14–18',1]]]]},
+{id:'roti',zh:'印度煎饼 & 夹馅煎饼',ms:'Roti & Murtabak',note:'Roti Canai 是现甩现煎的薄饼，默认配咖喱汁蘸着吃',g:[
+['Roti Canai 印度煎饼',[['Roti Special','特制煎饼',4.5],['Biasa','原味',1.8],['Bawang','洋葱',3.3],['Bawang Cili','洋葱辣椒',3.8],['Telur','鸡蛋',3.5],['Telur Bawang','鸡蛋洋葱',4],['Telur Bawang Cili','鸡蛋洋葱辣椒',4.3],['Pisang','香蕉',3.8],['Planta','Planta 牛油',3.3],['Susu','炼奶',3.3],['Boom','甜厚煎饼',3.8],['Cheese','芝士',4.3],['Double Cheese','双倍芝士',5.3],['Kaya','咖椰酱',3.5],['Milo','美禄粉',4.6],['Horlicks','好立克粉',4.6],['Petak','方块煎饼',2],['Tampal','贴蛋煎饼',3.3],['Boom Cheese','芝士甜厚煎饼',5.3],['Jantan','双层厚煎饼',4.5],['Planta Telur','牛油鸡蛋',4.3],['Telur Cheese','鸡蛋芝士',5],['Pisang Telur','香蕉鸡蛋',4.8],['Tisu','纸巾煎饼（甜脆高塔）',3.8],['Sardin','沙丁鱼',6],['Goreng Biasa','炒煎饼',6.5],['Goreng Ayam','鸡肉炒煎饼',10.5],['Goreng Kambing','羊肉炒煎饼',15.9],['Goreng Daging','牛肉炒煎饼',12.9]]],
+['Roti Sarang Burung 鸟巢煎饼',[['Biasa','原味',4.5],['Ayam','鸡肉',6.9],['Ayam Cheese','鸡肉芝士',9.4],['Daging','牛肉',6.9],['Daging Cheese','牛肉芝士',9.4]]],
+['Murtabak 夹馅大煎饼',[['Ayam','鸡肉',10.5],['Ayam Cheese','鸡肉芝士',13.5],['Daging','牛肉',10.5],['Daging Cheese','牛肉芝士',13.5],['Kambing','羊肉',12.5],['Kambing Cheese','羊肉芝士',15.5],['Sardin','沙丁鱼',7.9],['Tandoori Ayam','坦都里烤鸡',9.5,0,'Tandoori Ayam']]],
+['Naan 印度烤馕',[['Biasa','原味',3.5],['Cheese Double','双倍芝士',7],['Mozzarella Cheese','马苏里拉芝士',9.5],['Garlic','蒜香',6.5],['Garlic Butter','蒜香黄油',7],['Cheese Garlic Double','双倍芝士蒜香',8.5],['Butter','黄油',4.5],['Kashmiri','克什米尔（果干）',6.9],['Pisang','香蕉',5.5]]],
+['Capati 全麦薄饼',[['Biasa','原味',2.8],['Planta','Planta 牛油',3.5],['Cheese','芝士',4.5],['Double Cheese','双倍芝士',6.5],['Ghee','印度酥油',4.8]]]]},
+{id:'india',zh:'南印早点',ms:'Malaysian Delights',note:'Tosai 是发酵米浆脆薄饼（多萨），Uthappam 是厚款，Appom 是碗形米饼',g:[
+['Tosai 多萨脆饼',[['Biasa','原味',3],['Bawang','洋葱',4.3],['Telur','鸡蛋',4.8],['Telur Bawang','鸡蛋洋葱',5.1],['Telur Bawang Cili','鸡蛋洋葱辣椒',5.3],['Cheese','芝士',4.8],['Cheese Telur','芝士鸡蛋',5.8],['Susu','炼奶',4.3],['Paper','超薄大脆饼',5.3],['Planta','Planta 牛油',4.3],['Masala','马沙拉土豆馅',4.8,1],['Ghee','印度酥油',4.8],['Ghee Telur','酥油鸡蛋',5.8],['Sardin','沙丁鱼',6.3]]],
+['Uthappam 厚米饼',[['Biasa','原味',3],['Butter','黄油',4.3],['Telur','鸡蛋',4.8],['Bawang','洋葱',4.3],['Telur Bawang','鸡蛋洋葱',5.1],['Ghee','印度酥油',4.8]]],
+['Appom Special 碗形米饼',[['Manis','甜味',2.5],['Telur Mata','荷包蛋',3.5],['Telur Goyang','溏心蛋',3.5],['Milo','美禄粉',3.8],['Gula Melaka','椰糖',3.5],['Telur Cheese','鸡蛋芝士',5.5],['Telur Dadar','煎蛋卷',3.8],['Pisang','香蕉',4],['Cheese','芝士',4]]],
+['Breakfast 早点小食',[['Vadai','印度豆饼（甜甜圈形）',1.5],['Idli','印度蒸米糕',1.5],['Samosa','咖喱角（三角）','按款',1],['Kuih Melayu','马来糕点','按款',1],['Popiah','薄饼春卷','按款'],['Karipap','咖喱饺','按款',1],['Puttu Mayam (1pc)','印度米线糕（1份）',1.5],['Poori Masala (1pc)','炸膨饼配土豆（1个）',2.8],['Nasi Lemak Bungkus','包装椰浆饭（小份）',2],['Mee Goreng (Eco Pack)','炒面（经济包）',2],['Nasi Goreng (Eco Pack)','炒饭（经济包）',2],['Bihun Goreng (Eco Pack)','炒米粉（经济包）',2]]]]},
+{id:'mamak',zh:'嘛嘛炒',ms:'Mamak Goreng',note:'印度穆斯林风味大火快炒，偏甜辣、酱香重',g:[
+['Nasi Goreng 炒饭',[['Biasa','原味',6.5,1],['Telur Mata','加荷包蛋',7.5],['Ayam','鸡肉',10.9],['Kambing','羊肉',15.9],['Daging','牛肉',13.5],['Sardin','沙丁鱼',9.5],['Pattaya','蛋包炒饭',9.5],['Kampung','甘榜（乡村江鱼仔）',8.5]]],
+['Mee / Bihun / Kuey Teow 炒面 / 米粉 / 粿条',[['Biasa','原味',6.5,1],['Telur Mata','加荷包蛋',7.5],['Ayam','鸡肉',10.9],['Kambing','羊肉',15.9],['Daging','牛肉',13.5],['Pattaya','蛋包',9.5],['Mee + Bihun Mix','面 + 米粉混炒',7.5,0,'Mee Bihun Campur']]],
+['Maggi 美极快熟面',[['Biasa','原味炒美极面',6.5,1],['Telur Mata','荷包蛋炒美极面',7.5],['Double','双份炒美极面',9.5],['Ayam','鸡肉炒美极面',10.9],['Double Ayam','双份鸡肉炒美极面',13.9],['Kambing','羊肉炒美极面',15.9],['Daging','牛肉炒美极面',13.5],['Sup','美极汤面',6.5,1,'Maggi Sup'],['Sup Double','双份美极汤面',9.5,0,'Maggi Sup Double'],['Asam Laksa','亚参叻沙美极面（酸辣鱼汤）',6.5,0,'Maggi Asam Laksa'],['Perisa Ayam','鸡汤味美极面',6.5,0,'Maggi Sup Perisa Ayam'],['Perisa Tomyam','冬阴功味美极面',6.5,0,'Maggi Sup Perisa Tomyam'],['Indo Mee Biasa','营多汤面',6.5,0,'Indomie Sup'],['Indo Mee Double','营多双份',9.5,0,'Indomie Sup Double'],['Indo Mee Goreng','营多捞面',7.5,0,'Indomie Goreng'],['Indo Mee Goreng Double','营多捞面双份',10.5,0,'Indomie Goreng Double']]]]},
+{id:'toast',zh:'烤面包 & 蒸面包',ms:'Roti Bakar & Steam',note:'南洋咖啡店经典：烤吐司配半熟蛋 + 咖啡',g:[
+['Roti Bakar 烤面包',[['Roti Bakar','烤面包（牛油咖椰）',2.9,1],['Roti Bakar Cheese','芝士烤面包',4.5],['Roti Bakar Susu','炼奶烤面包',3.5],['Roti Bakar Telur Goyang','烤面包配溏心蛋',5.4,1],['Roti Bakar Peanut Butter','花生酱烤面包',4.4],['French Toast','法式吐司',5.8,1],['Japan Toast','日式吐司',6.4],['Roti Bakar Milo Susu','美禄炼奶烤面包',5,1],['Roti Wholemeal Bakar','全麦烤面包',3.5]]],
+['Roti Steam 蒸面包',[['Roti Steam','蒸面包',2.9],['Roti Steam Susu','炼奶蒸面包',3.5],['Roti Steam Peanut Butter','花生酱蒸面包',4.4],['Roti Wholemeal Steam','全麦蒸面包',3.5]]],
+['Telur 半熟蛋（1套 2颗）',[['Telur Ayam ½ Masak Biasa','普通鸡蛋',3.4,1,'Telur Separuh Masak'],['Telur Ayam ½ Masak Kampung','土鸡蛋',4.2,0,'Telur Kampung Separuh Masak']]]]},
+{id:'korea',zh:'韩国面 & 罗惹',ms:'Korean Mee & Rojak',note:'火鸡面两种套餐：A = 2根香肠 + 芝士；B = 再加一个蛋。很辣！（Awas, ramen ini pedas）',g:[
+['Buldak 三养火鸡面',[['Cheese · A','芝士火鸡面 · A套（2根香肠+芝士）',12.9,1,'Buldak Cheese (sosej + cheese)'],['Cheese · B','芝士火鸡面 · B套（再加一个蛋）',13.9,0,'Buldak Cheese (sosej + cheese + telur)'],['Carbonara · A','奶油火鸡面 · A套（2根香肠+芝士）',12.9,1,'Buldak Carbonara (sosej + cheese)'],['Carbonara · B','奶油火鸡面 · B套（再加一个蛋）',13.9,0,'Buldak Carbonara (sosej + cheese + telur)'],['2x Spicy · A','双倍辣火鸡面 · A套（2根香肠+芝士）',12.9,0,'Buldak 2x Spicy (sosej + cheese)'],['2x Spicy · B','双倍辣火鸡面 · B套（再加一个蛋）',13.9,0,'Buldak 2x Spicy (sosej + cheese + telur)'],['Spicy Seoul · A','首尔辣炒原味火鸡面 · A套（2根香肠+芝士）',12.9,0,'Spicy Seoul (sosej + cheese)'],['Spicy Seoul · B','首尔辣炒原味火鸡面 · B套（再加一个蛋）',13.9,0,'Spicy Seoul (sosej + cheese + telur)']]],
+['Add On 加料',[['Telur Mata','荷包蛋',1.5],['Telur Dadar','煎蛋卷',2.5],['Cheese Slice','芝士片',1.8],['Mozzarella Cheese (50g)','马苏里拉芝士 50g',3.5]]],
+['Rojak 罗惹（花生酱拌炸物）',[['Rojak Biasa','原味罗惹',6.5,1],['Rojak Mee','罗惹面',7.9],['Rojak Ayam','鸡肉罗惹',11.9]]]]},
+{id:'ngm',zh:'马来炒饭 & 汤',ms:'Nasi Goreng Melayu & Sup',note:'马来厨房做法，和嘛嘛炒饭是两条线',g:[
+['Nasi Goreng 马来炒饭',[['Biasa','原味',7.5],['Telur Mata','加荷包蛋',8.5],['Thai','泰式',11.5],['Kampung','甘榜（乡村）',8.5],['Ayam (Seketul)','配整块炸鸡',11.5],['Ayam Merah','红酱鸡',10.5],['Ayam Kunyit','黄姜鸡',10.5],['Daging','牛肉',10.5],['Daging Merah','红酱牛肉',10.5],['Udang','虾',10.5],['Sotong','鱿鱼',10.5],['Seafood','海鲜',10.5],['Pattaya','蛋包炒饭',9.5,1],['Cili Api','指天椒',8.5],['Belacan','峇拉煎（虾酱）',8.5],['USA Ayam','USA 鸡（甜辣酱鸡+炒饭）',12.5],['USA Daging','USA 牛肉',12.5],['Cendawan','蘑菇',9],['Ikan Masin','咸鱼',9],['Hailam','海南式',9.5],['Paprik','泰式辣椒炒',10.5,1],['Ladna','滑蛋酱汁',9.5],['Kerabu','凉拌香草',9.5],['Cina','中式',8.5],['Tomyam','冬阴功',9.5],['Nasi Bujang','单身汉饭（简单炒饭）',5]]],
+['Sup Melayu 马来汤',[['Sup Ayam','鸡汤',8.9],['Sup Daging','牛肉汤',9.5,1],['Sup Sotong','鱿鱼汤',9.9],['Sup Udang','虾汤',9.9],['Sup Sayur','蔬菜汤',7.5],['Sup Ekor','牛尾汤',16.5],['Sup Campur','杂汤',11.5],['Sup Tulang','牛骨汤',14.5],['Mee Sup Thai','泰式汤面',9.5,1],['Kuey Teow Sup Thai','泰式汤粿条',9.5],['Maggi Sup Thai','泰式汤美极面',9.5],['Bihun Sup Thai','泰式汤米粉',9.5]]]]},
+{id:'mm',zh:'马来小炒 & 炒面',ms:'Masakan Melayu & Goreng',g:[
+['Telur 蛋类',[['Bistik','牛排式蛋',8.5],['Dadar Thai','泰式煎蛋',2.5],['Mata Thai','泰式荷包蛋',1.8],['Bungkus','蛋包',8.5]]],
+['冬阴功汤 面 / 米粉 / 粿条',[['Ayam','鸡肉',9.9],['Daging','牛肉',10.9],['Udang','虾',11.9],['Sotong','鱿鱼',11.9],['Seafood','海鲜',12.9,1],['Campur','杂锦',12.9],['Cendawan','蘑菇',8.9],['Sayur Campur','杂菜',8.9]]],
+['炒 面 / 米粉 / 美极 / 粿条',[['Biasa','原味',7.5,1],['Telur Mata','加荷包蛋',8.5],['Ayam (Seketul)','配整块炸鸡',11.5],['Daging','牛肉',10.5],['Udang','虾',10.5],['Sotong','鱿鱼',10.5],['Seafood','海鲜',11.5],['Pattaya','蛋包',10],['Tom Yam','冬阴功',9.5],['Bandung','万隆（浓汁）',9.5],['Ladna','滑蛋酱汁',9.5],['Kungfu','功夫（酱汁淋面）',9.5],['Hong Kong','港式',9.5],['Hailam','海南式',9.5,1]]]]},
+{id:'lauk',zh:'马来配菜',ms:'Masakan Lauk Melayu',note:'单点的菜，适合配白饭或几个人分着吃',g:[
+['Ayam / Daging 鸡 / 牛肉',[['Goreng Tepung','裹粉炸',8.5],['Masak Merah','红酱煮',8.5],['Goreng Kunyit','黄姜炸',8.5],['Masak Kicap','酱油煮',8.5],['Cendawan','蘑菇炒',8.5],['Masak Manis','甜酸',8.5],['Masak Halia','姜炒',8.5],['Masak Pedas','辣炒',8.5],['Masak Paprik','泰式辣椒炒',8.5,1],['Masak Halia Kicap','姜丝酱油',8.5]]],
+['Udang / Sotong 虾 / 鱿鱼',[['Masak Merah','红酱煮',9],['Masak Pedas','辣炒',9],['Masak Kicap','酱油煮',9],['Goreng Tepung','裹粉炸',9,1],['Masak Halia','姜炒',9],['Masak Paprik','泰式辣椒炒',9],['Goreng Kunyit','黄姜炸',9],['Masak Manis','甜酸',9]]],
+['Sayur 蔬菜',[['Sayur Campur','炒杂菜',7.5],['Kailan Ikan Masin','咸鱼炒芥兰',7.5],['Kailan Belacan','峇拉煎芥兰',7.5],['Kangkung Belacan','峇拉煎空心菜',7.5,1],['Kangkung Ikan Masin','咸鱼炒空心菜',7.5],['Kacang Panjang Goreng','炒长豆',7.5],['Cendawan Goreng','炒蘑菇',7.5]]]]}
+];
+const DRINK=[
+{id:'teh',zh:'冷热饮',ms:'Minuman Panas & Sejuk',note:'热饮打包另加 RM 0.40。Teh = 茶，Kopi = 咖啡；O = 不加奶，C = 加淡奶',rows:[
+['Teh Tarik / Kopi','拉茶 / 咖啡（加炼奶）',2,2.6,3.5,6.5],['Teh O / Kopi O','黑茶 / 黑咖啡（加糖）',1.8,2.1,2.9,5.3],['Teh C / Kopi C','淡奶茶 / 淡奶咖啡',2.4,3,3.5,6.5],['Teh Halia / Kopi Halia','姜茶 / 姜咖啡',2.5,3,3.8,6.9],['Teh C Halia','淡奶姜茶',2.7,3.3,4,7.4],['Teh Masala','马沙拉香料茶',3.5,4,4.5,7.9],['Teh Ais Cincau','仙草冰奶茶','','',4.5,8.3],['Teh O Ais Lychee','荔枝冰茶','','',6.5,11.9],['Milo / Nescafe','美禄 / 雀巢咖啡',3.3,3.8,4.2,7.6],['Milo Tabur (Dinosaur)','恐龙美禄（撒满粉）','','',5.9,10.7],['Milo Tabur Godzilla','哥斯拉美禄（加冰淇淋）','','',7.5,13.5],['Nestlo / Horlicks','Nestlo / 好立克',4.3,4.8,5.3,9.6],['Nestum','雀巢麦片饮',3.3,3.8,4.2,7.6],['Sirap','玫瑰糖浆水','','',2.9,5.3],['Sirap Limau','糖浆酸柑','','',3.2,5.8],['Sirap Bandung','万隆（玫瑰奶）','','',3.6,6.5],['Sirap Bandung Cincau','万隆仙草','','',4.8,8.7],['Sirap Lychee','荔枝糖浆','','',6.5,11.9],['Limau','酸柑水',1.8,2.1,2.9,5.3],['Teh O Limau','酸柑茶',2.2,2.5,3.2,5.8],['Teh O Limau Asam Boi','酸梅酸柑茶',2.5,3,3.8,6.9],['Lemon','柠檬水','',4,4.3,7.8],['Lemon Tea','柠檬茶','',4.3,4.8,8.7],['Honey Lemon','蜂蜜柠檬','',4.5,4.8,8.7],['Honey Lemon Tea','蜂蜜柠檬茶','',4.8,5.2,9.4],['Barli','薏米水','',2.8,3.5,6.3],['Barli Lemon','柠檬薏米','',3.8,4.7,8.5],['Air Suam','温开水','',.3,.5,.9],['Ais Kosong (Air Sejuk)','冰水','','',.5,.9]]},
+{id:'kopi',zh:'特调咖啡 & 汽水',ms:'Kopi Special & Soft Drinks',note:'Tongkat Ali 东革阿里、Kopi Jantan 等是本地“提神”草药咖啡',rows:[
+['Bru Coffee','Bru 印度咖啡',3.3,3.8,4.2,''],['Tongkat Ali','东革阿里咖啡',3.5,'',4,''],['Hi Goat (Susu Kambing)','羊奶咖啡',3.5,'',4,''],['Kopi Radix','Radix 咖啡',3.5,'',4,''],['Kopi Jantan','Jantan 草药咖啡',3.5,'',4,''],['Kopi Misai','猫须草咖啡',5.5,'',6,''],['Ali Cafe','Ali Cafe 咖啡',3.5,'',4,''],['CNI Ginseng','CNI 人参咖啡',3.5,'',4,''],['CNI Tongkat Ali','CNI 东革阿里',3.5,'',4,''],['Xtra Joss Besar','Xtra Joss 能量饮','','',3.8,6.9],
+['Coke / Sprite / Pepsi / 7-Up','可乐 / 雪碧 / 百事 / 七喜','','',3.3,''],['100 Plus','100 号运动饮料','','',3.3,''],['F&N Ice Lemon Tea','F&N 冰柠檬茶','','',3.3,''],['Soya Bean','豆奶','','',3.3,''],['Drinking Water Small','饮用水（小）','','',1,''],['Drinking Water Big','饮用水（大）','','',2,''],['Mineral Water Small','矿泉水（小）','','',1.5,''],['Mineral Water Big','矿泉水（大）','','',2.8,'']]},
+{id:'juice',zh:'红豆冰 & 鲜榨果汁',ms:'ABC & Fresh Juice',note:'ABC = 马来西亚刨冰（红豆、玉米、仙草、糖浆）',rows:[
+['ABC Ais Campur','ABC 刨冰','','',6.5,''],['ABC Ais Campur Special','特制 ABC 刨冰','','',7.5,''],['Air Kelapa','椰子水','','',6.9,''],['Lychee','荔枝冰','','',5,8.9],['Orange','橙汁','','',7,12.5],['Apple','苹果汁','','',7,12.5],['Watermelon','西瓜汁','','',7,12.5],['Pineapple','菠萝汁','','',7,12.5],['Star Fruit','杨桃汁','','',7,12.5],['2 Mixed Fruit','任选两种水果','','',8.5,14.9],['Watermelon Lychee','西瓜荔枝','','',8.5,14.9],['Apple Lychee','苹果荔枝','','',8.5,14.9],['Apple Asam Boi','苹果酸梅','','',8,14.9],['Carrot O','胡萝卜汁','','',7,12.5],['Carrot Milk','胡萝卜牛奶','','',7.5,13.5],['Cucumber','黄瓜汁','','',7,12.5],['Tomato','番茄汁','','',7,12.5]]}
+];
+
+// ===== 点单名称规则：[前缀, 可选品种] =====
+const PFX={'Roti Canai 印度煎饼':['Roti'],'Roti Sarang Burung 鸟巢煎饼':['Roti Sarang Burung'],'Murtabak 夹馅大煎饼':['Murtabak'],'Naan 印度烤馕':['Naan'],'Capati 全麦薄饼':['Capati'],
+'Tosai 多萨脆饼':['Tosai'],'Uthappam 厚米饼':['Uthappam'],'Appom Special 碗形米饼':['Appom'],'Nasi Goreng 炒饭':['Nasi Goreng'],
+'Mee / Bihun / Kuey Teow 炒面 / 米粉 / 粿条':['{v} Goreng',['Mee','Bihun','Kuey Teow']],'Maggi 美极快熟面':['Maggi Goreng'],'Add On 加料':['Tambah'],
+'Nasi Goreng 马来炒饭':['Nasi Goreng'],'Telur 蛋类':['Telur'],'冬阴功汤 面 / 米粉 / 粿条':['{v} Sup Tomyam',['Mee','Bihun','Kuey Teow']],
+'炒 面 / 米粉 / 美极 / 粿条':['{v} Goreng',['Mee','Bihun','Maggi','Kuey Teow']],'Ayam / Daging 鸡 / 牛肉':['{v}',['Ayam','Daging']],'Udang / Sotong 虾 / 鱿鱼':['{v}',['Udang','Sotong']]};
+const VZH={Mee:'黄面',Bihun:'米粉','Kuey Teow':'粿条',Maggi:'美极面',Ayam:'鸡',Daging:'牛肉',Udang:'虾',Sotong:'鱿鱼'};
+
+
+// ===== 插画生成：按菜名关键词组合出每道菜的图 =====
+const hs=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+const rnd=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const E=(x,y,rx,ry,f,e='')=>`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx}" ry="${ry}" fill="${f}" ${e}/>`;
+const P=(d,f,e='')=>`<path d="${d}" fill="${f}" ${e}/>`;
+const L=(d,s,w,e='')=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
+const G=(x,y,r,inner)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(0)})">${inner}</g>`;
+const BG={nl:'#e4efdc',roti:'#f6e6cc',india:'#f1ead6',mamak:'#f8e0cf',toast:'#f3e8d4',korea:'#fbe0d8',ngm:'#f6e4cf',mm:'#efe5d6',lauk:'#ece3d8',teh:'#f0e1d2',kopi:'#e6e0d8',juice:'#e2efe6'};
+function bg(c,r){const b=BG[c]||'#f3e8d8';let g='';for(let i=0;i<9;i++){const y=8+i*17+r()*6;g+=L(`M0 ${y.toFixed(1)}q50 ${(r()*6-3).toFixed(1)} 100 0t100 0`,'#8a5a32',1+r()*1.5,'opacity=".25"')}
+ return `<rect width="200" height="150" fill="url(#wood)"/>${g}<rect x="8" y="14" width="184" height="128" rx="18" fill="${b}"/><rect x="8" y="14" width="184" height="128" rx="18" fill="url(#mat)"/>`}
+const plate=(cy=86,rx=78,ry=34,col='url(#plate)')=>E(100,cy+8,rx+4,ry+5,'#3a2010',`opacity=".22" filter="url(#blur)"`)+E(100,cy,rx,ry,col,`stroke="#cfc7b6" stroke-width="1.2"`)+E(100,cy-1,rx*.78,ry*.72,'url(#well)')+E(100-rx*.35,cy-ry*.55,rx*.3,ry*.12,'#fff','opacity=".7"');
+const leaf=(cy=84)=>P(`M18 ${cy}Q60 ${cy-48} 182 ${cy-6}Q140 ${cy+40} 18 ${cy}Z`,'#4d8a3a')+L(`M24 ${cy}Q100 ${cy-18} 176 ${cy-6}`,'#78b05e',2);
+const bowl=(broth,inside='',col='#fbfaf6',band='#b9442f')=>E(100,128,62,8,'#000',`opacity=".12"`)+P('M36 70Q40 128 100 128T164 70Z',col,'stroke="#d8d2c4" stroke-width="1.5"')+L('M44 100Q100 118 156 100',band,3,'opacity=".7"')+E(100,70,64,16,col,'stroke="#d8d2c4" stroke-width="1.5"')+E(100,71,58,12,broth)+`<g>${inside}</g>`;
+// —— 配料 ——
+const rice=(x,y,r=30,c='url(#rice)')=>{let g='';for(let i=0;i<34;i++){const a=Math.PI*(1+i/34),d=.25+((i*37)%10)/12;g+=G(x+Math.cos(a+(i%5))*r*d*.9,y+2+Math.sin(a)*r*d*.8,(i*47)%180,E(0,0,2.6,1.2,i%4?'#fffdf4':'#ece4d0'))}
+ return E(x,y+4,r+2,r*.5,'#3a2010','opacity=".15" filter="url(#blur)"')+P(`M${x-r} ${y+6}Q${x-r} ${y-r*.9} ${x} ${y-r*.9}T${x+r} ${y+6}Z`,c)+g+E(x-r*.35,y-r*.45,r*.28,r*.12,'#fff','opacity=".8"')};
+const egg=(x,y,s=1,yolk='#f3a614')=>G(x,y,0,P(`M${-18*s} 0C${-20*s} ${-14*s} ${-2*s} ${-16*s} ${8*s} ${-12*s}S${22*s} ${2*s} ${12*s} ${10*s}S${-16*s} ${14*s} ${-18*s} 0Z`,'#fff','stroke="#eee6d4"')+E(0,-1,7*s,6*s,yolk)+E(-2*s,-3*s,2.5*s,2*s,'#ffd76e'));
+const halfEgg=(x,y)=>E(x,y,11,8,'#fff','stroke="#eee"')+E(x,y,5.5,4.5,'#f2b21c');
+const drum=(x,y,c='#b8651f',r=0)=>G(x,y,r,`<rect x="10" y="-3" width="16" height="6" rx="3" fill="#f2e6cf"/><circle cx="27" cy="-4" r="4" fill="#f2e6cf"/><circle cx="27" cy="4" r="4" fill="#f2e6cf"/>`+E(-4,0,20,14,c)+E(-8,-4,9,5,'#fff','opacity=".18"'));
+const chunk=(x,y,c,r=0,w=12)=>G(x,y,r,`<rect x="${-w/2}" y="-6" width="${w}" height="12" rx="4" fill="${c}"/><rect x="${-w/2+2}" y="-5" width="${w/2}" height="3" rx="1.5" fill="#fff" opacity=".18"/>`);
+const shrimp=(x,y,r=0,c='#f07b3f')=>G(x,y,r,L('M-9 4Q-10 -9 2 -9Q11 -8 9 3',c,7)+L('M-5 -6l2 3M0 -9l1 4M5 -7l0 4',c==='#f07b3f'?'#f9b48a':'#fff',1.5)+P('M9 3l5 4-6 1Z',c));
+const ring=(x,y,c='#f4e6c8',r=0)=>G(x,y,r,E(0,0,8,6,'none',`stroke="${c}" stroke-width="4"`));
+const fish=(x,y,c='#c9792c',r=0)=>G(x,y,r,E(0,0,16,7,c)+P('M14 0l9-6v12Z',c)+E(-9,-1,1.6,1.6,'#3a2010'));
+const cheese=(x,y,s=1)=>G(x,y,0,P(`M${-14*s} ${-10*s}h${28*s}v${14*s}q${-4*s} ${7*s} ${-7*s} 0q${-4*s} ${8*s} ${-8*s} 0q${-5*s} ${6*s} ${-8*s} 0q${-3*s} ${4*s} ${-5*s}-2Z`,'#f7cf3d','stroke="#e1a91e" stroke-width="1"'));
+const chili=(x,y,r=0)=>G(x,y,r,P('M-8 0Q0 -5 9 -1Q2 3 -8 0Z','#d8261c')+L('M9 -1l4-3','#3f7d2a',2));
+const lime=(x,y,s=1)=>E(x,y,9*s,9*s,'#3f8f2e')+E(x,y,7*s,7*s,'#b9dd6a')+L(`M${x} ${y-6*s}V${y+6*s}M${x-6*s} ${y}H${x+6*s}`,'#e6f3b4',1.2);
+const cuke=(x,y)=>E(x,y,8,6,'#4d8d34')+E(x,y,6,4.4,'#d9efbf')+E(x,y,1.5,1,'#a8cf86');
+const peanut=(x,y,r)=>G(x,y,r,E(0,0,3.5,2.4,'#c98a4b'));
+const anch=(x,y,r)=>G(x,y,r,L('M-6 1Q0 -3 6 0','#a88a5a',2.4));
+const onion=(x,y,r=0,c='#b56fa6')=>G(x,y,r,E(0,0,6,4.5,'none',`stroke="${c}" stroke-width="1.8"`));
+const leafy=(x,y,r=0,c='#3f8a2e')=>G(x,y,r,E(0,0,12,5,c)+L('M-10 0H10','#7fbf5c',1));
+const mush=(x,y,r=0)=>G(x,y,r,P('M-8 0Q-8 -9 0 -9T8 0Z','#9b6a3f')+`<rect x="-3" y="0" width="6" height="6" rx="2" fill="#e8d8bc"/>`);
+const banana=(x,y)=>E(x,y,6,5,'#f6e08a','stroke="#e0c25a"')+E(x,y,1.4,1.4,'#c9a648');
+const sausage=(x,y,r=0)=>G(x,y,r,`<rect x="-22" y="-6" width="44" height="12" rx="6" fill="#a8452a"/>`+L('M-10 -4l-3 8M0 -4l-3 8M10 -4l-3 8','#7a2c18',1.5)+`<rect x="-18" y="-4" width="20" height="3" rx="1.5" fill="#fff" opacity=".25"/>`);
+const lychee=(x,y)=>E(x,y,6,6,'#fbf6ea','stroke="#e6dcc4"')+E(x+1,y-1,2,2,'#fff');
+const steam=(x)=>L(`M${x-12} 36q-6-8 0-14t0-14M${x} 32q-6-8 0-14t0-14M${x+12} 36q-6-8 0-14t0-14`,'#fff',3,'opacity=".75"');
+const sprinkle=(x,y,w,h,cols,n,r)=>{let s='';for(let i=0;i<n;i++){const a=r()*6.28,d=Math.sqrt(r());s+=E(x+Math.cos(a)*w*d,y+Math.sin(a)*h*d,1.8,1.4,cols[i%cols.length])}return s};
+function noodles(x,y,w,h,c,type,r){let s='';const n=type==='kt'?10:type==='bihun'?26:16,sw=type==='kt'?5.5:type==='bihun'?1.3:type==='maggi'?2.2:3.2;
+ for(let i=0;i<n;i++){const y0=y-h+r()*h*1.6,x0=x-w+r()*w*.4,len=w*1.2+r()*w*.5;let d=`M${x0.toFixed(1)} ${y0.toFixed(1)}`;const k=type==='maggi'?5:3;
+  for(let j=1;j<=k;j++)d+=` q${(len/k/2).toFixed(1)} ${((r()-.5)*(type==='maggi'?14:9)).toFixed(1)} ${(len/k).toFixed(1)} ${((r()-.5)*4).toFixed(1)}`;
+  s+=L(d,i%3?c:shade(c,-25),sw);if(i%4===0)s+=L(d,shade(c,45),sw*.35,'opacity=".8"')}return s}
+const garnish=(x,y,w,h,r)=>sprinkle(x,y,w,h,['#3f9a2e','#5cb83a','#8a4a1e','#c07a2e'],18,r);
+function shade(h,a){const n=parseInt(h.slice(1),16);let R=(n>>16)+a,Gg=(n>>8&255)+a,B=(n&255)+a;const cl=v=>Math.max(0,Math.min(255,v));return '#'+((1<<24)+(cl(R)<<16)+(cl(Gg)<<8)+cl(B)).toString(16).slice(1)}
+// 通用：按关键词撒配料
+function tops(K,x,y,w,h,r,sauce){let s='';const at=()=>[x+(r()-.5)*w,y+(r()-.5)*h],rr=()=>r()*360;
+ if(/kambing/.test(K))for(let i=0;i<4;i++){const [a,b]=at();s+=chunk(a,b,'#6a2f1d',rr())}
+ if(/daging|beef/.test(K))for(let i=0;i<4;i++){const [a,b]=at();s+=chunk(a,b,sauce||'#7a3b1c',rr(),10)}
+ if(/ayam/.test(K)&&!/perisa ayam/.test(K))for(let i=0;i<3;i++){const [a,b]=at();s+=chunk(a,b,sauce||'#d99a4a',rr(),11)}
+ if(/udang|seafood|campur/.test(K))for(let i=0;i<3;i++){const [a,b]=at();s+=shrimp(a,b,rr())}
+ if(/sotong|seafood|campur/.test(K))for(let i=0;i<3;i++){const [a,b]=at();s+=ring(a,b,sauce&&/merah|pedas/.test(K)?'#d0442e':'#f4e6c8',rr())}
+ if(/sardin|ikan masin/.test(K))for(let i=0;i<2;i++){const [a,b]=at();s+=fish(a,b,/sardin/.test(K)?'#c0412a':'#b9894b',rr())}
+ if(/cendawan/.test(K))for(let i=0;i<4;i++){const [a,b]=at();s+=mush(a,b,rr()/8)}
+ if(/sayur|kerabu/.test(K))for(let i=0;i<4;i++){const [a,b]=at();s+=leafy(a,b,rr(),/kerabu/.test(K)?'#5aa13e':'#3f8a2e')}
+ if(/bawang/.test(K))for(let i=0;i<4;i++){const [a,b]=at();s+=onion(a,b,rr())}
+ if(/cili|pedas|2x/.test(K))for(let i=0;i<3;i++){const [a,b]=at();s+=chili(a,b,rr())}
+ if(/pisang/.test(K))for(let i=0;i<4;i++){const [a,b]=at();s+=banana(a,b)}
+ if(/cheese/.test(K))s+=cheese(x+w*.15,y-h*.2,/double/.test(K)?1.2:.9)+(/double/.test(K)?cheese(x-w*.25,y+h*.1,.8):'');
+ if(/telur mata|telur goyang/.test(K))s+=egg(x+w*.2,y-h*.3,.9);
+ return s}
+// —— 饮料 ——
+function glass(liq,o={}){const top=o.top||40;let s=E(100,126,34,6,'#000','opacity=".12"')+P('M68 30L76 124H124L132 30Z','#ffffff','opacity=".55"');
+ s+=P(`M${68+ (top-30)*.085} ${top}L76 124H124L${132-(top-30)*.085} ${top}Z`,liq);
+ if(o.layer)s+=P(`M${76-1} 104L76 124H124L125 104Z`,o.layer);
+ if(o.foam)s+=P(`M${69.2} ${top}h61.6l-1 8H70.2Z`,o.foam);
+ if(o.ice)for(let i=0;i<4;i++)s+=`<rect x="${80+i%2*20}" y="${top+6+Math.floor(i/2)*16}" width="14" height="13" rx="3" fill="#fff" opacity=".45" transform="rotate(${i*9-10} ${87+i%2*20} ${top+12})"/>`;
+ if(o.bits)s+=o.bits;
+ s+=P('M68 30L76 124H124L132 30Z','none','stroke="#ffffff" stroke-width="3" opacity=".9"')+L('M74 40L80 116','#fff',3,'opacity=".6"');
+ if(o.straw)s+=L('M112 6L104 100','#e23b4b',5);
+ if(o.rim)s+=o.rim;if(o.hot)s+=steam(100);return s}
+function mug(liq,body,o={}){let s=E(100,126,40,7,'#000','opacity=".12"')+P('M60 40H140V112Q140 124 128 124H72Q60 124 60 112Z',body)+L('M140 58q22 0 22 20t-22 20',body,8)+E(100,40,40,8,shade(body,-20))+E(100,41,36,6,liq);
+ if(o.foam)s+=E(100,41,36,6,o.foam)+E(90,40,8,2,'#fff','opacity=".6"');if(o.band)s+=`<rect x="60" y="76" width="80" height="12" fill="${o.band}"/>`;if(o.bits)s+=o.bits;return s+steam(100)}
+function cup(liq,o={}){let s=E(100,128,32,6,'#000','opacity=".12"')+P('M66 44L74 126H126L134 44Z',liq)+P('M66 44L74 126H126L134 44Z','none','stroke="#fff" stroke-width="2.5" opacity=".9"');
+ if(o.layer)s+=P('M70 86L74 126H126L130 86Z',o.layer);if(o.bits)s+=o.bits;
+ s+=P('M62 44Q62 14 100 14T138 44Z','#ffffff','opacity=".55" stroke="#fff" stroke-width="2"')+`<rect x="60" y="40" width="80" height="6" rx="3" fill="#fff"/>`+L('M108 0L102 70','#fff',5,'opacity=".9"');
+ if(o.side)s+=o.side;return s}
+function can(x,y,c,band,s=1){return G(x,y,0,`<rect x="${-16*s}" y="${-34*s}" width="${32*s}" height="${68*s}" rx="${5*s}" fill="${c}"/>`+E(0,-34*s,16*s,4*s,'#cfcfcf')+`<rect x="${-16*s}" y="${-8*s}" width="${32*s}" height="${18*s}" fill="${band}"/>`+`<rect x="${-12*s}" y="${-30*s}" width="${5*s}" height="${60*s}" rx="2" fill="#fff" opacity=".25"/>`)}
+function bottle(x,s){return G(x,0,0,`<rect x="${-14*s}" y="${130-86*s}" width="${28*s}" height="${86*s}" rx="${8*s}" fill="#cfe8f2" stroke="#9cc9d8" stroke-width="2"/><rect x="${-6*s}" y="${130-98*s}" width="${12*s}" height="${14*s}" rx="2" fill="#2d6fb5"/><rect x="${-14*s}" y="${130-56*s}" width="${28*s}" height="${18*s}" fill="#2d6fb5" opacity=".8"/>`)}
+
+function art0(it){
+ const K=(it.ms+' '+it.n+' '+it.gt).toLowerCase(),c=it.cid,r=rnd(hs(it.cid+it.ms+it.gt));let s=bg(c,r);
+ const pick=(...a)=>a[Math.floor(r()*a.length)];
+ if(c==='nl'){s+=leaf(88)+plate(88,64,28);s+=rice(84,80,24);s+=P('M106 74q10-8 18 0t-4 12q-12 2-14-12Z','#c8321f');
+  for(let i=0;i<7;i++)s+=peanut(60+r()*14,92+r()*8,r()*180);for(let i=0;i<6;i++)s+=anch(122+r()*16,94+r()*6,r()*90);s+=cuke(52,80)+cuke(58,74)+halfEgg(112,98);
+  if(/ayam goreng/.test(K))s+=drum(128,74,'#b8651f',-20);else if(/ayam sambal/.test(K))s+=drum(128,74,'#c0341f',-20);else if(/ayam rendang/.test(K))s+=drum(128,74,'#6b3315',-20);
+  else if(/daging/.test(K))s+=chunk(124,74,'#5a2a14',20)+chunk(136,80,'#5a2a14',-10)+chunk(128,86,'#5a2a14',40);else if(/kambing/.test(K))s+=chunk(124,72,'#6a2f1d',10,14)+chunk(138,80,'#6a2f1d',-30,14);
+  else if(/ikan/.test(K))s+=fish(130,76,'#b5321f',-15);else if(/udang/.test(K))s+=shrimp(124,72,10,'#d8442a')+shrimp(138,82,-30,'#d8442a');else if(/sotong/.test(K))s+=ring(124,74,'#c0341f')+ring(138,80,'#c0341f',30)+ring(130,88,'#c0341f',-20);
+  return s}
+ if(c==='roti'){
+  if(/naan/.test(K)||/tandoori/.test(K)){if(/tandoori/.test(K))return s+plate()+drum(92,82,'#c3401f',-10)+drum(116,90,'#b63a1d',160)+lime(66,92)+onion(140,80)+onion(146,88,40)+leafy(70,72,30,'#4f9a3a');
+   s+=plate();s+=P('M44 84c0-24 40-34 72-30s36 50 0 58S44 104 44 84z','#c98a3a')+P('M46 82c0-22 38-31 68-28s34 46 0 54S46 100 46 82z',/butter/.test(K)?'#f3cf7a':'#efc985');
+   for(let i=0;i<6;i++)s+=E(58+r()*60,70+r()*28,4+r()*3,2.5,'#9a5b22');
+   if(/garlic/.test(K))for(let i=0;i<14;i++)s+=E(56+r()*64,68+r()*30,1.6,1.6,i%2?'#4f8f2e':'#fff6d8');
+   if(/cheese|mozzarella/.test(K))s+=P('M70 78q14-6 28 0t20 8q-6 10-20 6t-28-2Z','#f7d25a')+(/mozzarella/.test(K)?L('M88 86q4 16 0 26','#fff2c4',3):'');
+   if(/kashmiri/.test(K))for(let i=0;i<10;i++)s+=E(60+r()*56,70+r()*26,2.4,2,['#d8263c','#f0c419','#5a9a3c'][i%3]);if(/pisang/.test(K))for(let i=0;i<4;i++)s+=banana(64+i*14,80+r()*8);
+   return s}
+  if(/capati/.test(K)){s+=plate();s+=E(100,84,52,24,'#d9a865')+E(100,83,48,21,'#e8c38a');for(let i=0;i<10;i++)s+=E(70+r()*60,72+r()*22,3,2,'#a86b30');
+   if(/ghee|planta/.test(K))s+=E(96,78,20,6,'#fff','opacity=".35"');if(/cheese/.test(K))s+=cheese(100,80,/double/.test(K)?1.3:1);return s+E(150,104,16,8,'#b8732a')+E(150,102,13,6,'#e3a046')}
+  if(/murtabak/.test(K)){s+=plate();const fill=/kambing/.test(K)?'#6a3a24':/daging/.test(K)?'#8a4a2a':/sardin/.test(K)?'#c0412a':'#e0b070';
+   for(let i=0;i<4;i++)s+=G(76+i%2*34,74+Math.floor(i/2)*20,(r()-.5)*10,`<rect x="-16" y="-10" width="32" height="20" rx="3" fill="#d79a4a"/><rect x="-14" y="-3" width="28" height="7" fill="${fill}"/>`+(/cheese/.test(K)?`<rect x="-14" y="-6" width="28" height="3" fill="#f7cf3d"/>`:''));
+   return s+E(150,100,14,8,'#fff')+onion(146,98)+onion(154,100,30,'#c06aa0')+chili(152,94,10)}
+  if(/sarang/.test(K)){s+=plate();for(let i=0;i<22;i++){const a=r()*6.28;s+=L(`M${100+Math.cos(a)*30} ${84+Math.sin(a)*14}q${(r()-.5)*20} ${(r()-.5)*8} ${Math.cos(a+1)*26} ${Math.sin(a+1)*10}`,'#d9a050',3)}
+   s+=egg(100,82,1);if(/ayam/.test(K))s+=chunk(80,90,'#d99a4a',20,8)+chunk(122,88,'#d99a4a',-20,8);if(/daging/.test(K))s+=chunk(80,90,'#7a3b1c',20,8)+chunk(122,88,'#7a3b1c',-20,8);if(/cheese/.test(K))s+=cheese(116,74,.6);return s}
+  if(/tisu/.test(K))return s+plate(110,60,18)+P('M100 12L66 110H134Z','#e9b464')+L('M100 12L80 110M100 12L120 110M86 70H114','#c98a3a',1.5)+L('M70 100Q100 108 130 100','#fff',3,'opacity=".6"');
+  if(/goreng/.test(K)){s+=plate();for(let i=0;i<14;i++)s+=chunk(62+r()*76,70+r()*30,'#d9a050',r()*360,10);s+=tops(K.replace('goreng',''),100,84,64,24,r,null)+sprinkle(100,84,48,20,['#3f8a2e','#d8261c'],14,r);return s}
+  // 普通印度煎饼
+  const thick=/boom|jantan/.test(K),sq=/petak/.test(K);s+=plate();
+  if(sq){for(let i=0;i<6;i++)s+=G(70+i%3*22,76+Math.floor(i/3)*18,(r()-.5)*14,`<rect x="-9" y="-7" width="18" height="14" rx="3" fill="#e2a85a"/>`)}
+  else{s+=E(88,84,44,thick?24:20,'#c98a3a')+E(87,81,42,thick?21:18,'#e9b464');s+=L('M56 80q16-10 34-4t30 2M60 90q22-8 40-2t20 0','#c98a3a',2.5);}
+  if(/telur|tampal/.test(K))s+=E(80+r()*10,78,10,5,'#f6cf4a','opacity=".85"')+E(98,86,8,4,'#f6cf4a','opacity=".85"');
+  if(/kaya/.test(K))s+=P('M72 78q14-8 30 0t-30 4Z','#6f8f2a');if(/milo/.test(K))s+=sprinkle(86,80,28,10,['#5b3018','#7a4426'],40,r);if(/horlicks/.test(K))s+=sprinkle(86,80,28,10,['#e9d2a6','#d4b27a'],40,r);
+  if(/susu/.test(K))s+=L('M66 78q10 6 20-2t20 2t18-2','#fff8ea',3);if(/planta/.test(K))s+=`<rect x="80" y="70" width="14" height="10" rx="2" fill="#f6dd7a"/>`;if(/boom/.test(K))s+=sprinkle(88,80,28,10,['#fff'],24,r);
+  if(/special/.test(K))s+=egg(96,80,.8)+onion(74,86)+chili(108,90);
+  s+=tops(K.replace(/telur|roti /g,''),88,82,48,18,r,null);
+  return s+E(150,104,17,9,'#9a3f12')+E(150,102,14,6,/dal|biasa/.test(K)?'#e3b33c':'#d0782a')}
+ if(c==='india'){const g=it.gt;
+  if(/Tosai/.test(g)){s+=leaf(92);const len=/paper/.test(K)?150:120;s+=G(100,82,-6,`<rect x="${-len/2}" y="-12" width="${len}" height="24" rx="12" fill="#d08a2e"/><rect x="${-len/2+4}" y="-10" width="${len-8}" height="9" rx="4" fill="#f0b85a"/>`+(/masala/.test(K)?E(0,4,22,5,'#f2c230'):'')+(/telur/.test(K)?E(-20,0,14,5,'#f6d24a'):'')+(/cheese/.test(K)?E(20,-2,14,4,'#f7cf3d'):'')+(/sardin/.test(K)?E(0,2,20,4,'#c0412a'):'')+(/bawang/.test(K)?onion(-30,-2)+onion(30,0,40):'')+(/ghee|planta/.test(K)?E(0,-6,40,2,'#fff','opacity=".4"'):'')+(/susu/.test(K)?L('M-40 -6q20 6 40 0t40 0','#fff',2.5):''));
+   return s+E(44,118,12,6,'#f4f1e6')+E(72,122,12,6,'#c9452a')+E(100,124,12,6,'#7aa84a')}
+  if(/Uthappam/.test(g)){s+=plate();s+=E(100,84,46,22,'#c98a3a')+E(100,81,44,19,'#f1d39a');for(let i=0;i<8;i++)s+=E(80+r()*40,72+r()*18,2,1.6,'#c98a3a');
+   if(/bawang/.test(K))for(let i=0;i<6;i++)s+=onion(74+r()*52,74+r()*14,r()*90);if(/telur/.test(K))s+=E(100,80,18,8,'#f6cf4a','opacity=".8"');if(/butter|ghee/.test(K))s+=`<rect x="92" y="72" width="14" height="9" rx="2" fill="#f8e08a"/>`;
+   return s+E(150,106,14,7,'#f4f1e6')+E(52,106,14,7,'#c9452a')}
+  if(/Appom/.test(g)){s+=plate(96,70,26);s+=P('M44 70Q100 140 156 70Q100 86 44 70Z','#d39648')+E(100,72,56,14,'#f3dfb4')+E(100,74,26,8,'#fff3d8');
+   const ct=/telur mata|goyang|dadar|telur cheese/.test(K)?(/dadar/.test(K)?E(100,74,20,7,'#f2c43a'):E(100,74,10,6,'#f3a614')):/milo/.test(K)?E(100,74,18,6,'#5b3018'):/gula/.test(K)?E(100,74,18,6,'#7a3d12'):/pisang/.test(K)?banana(92,74)+banana(108,74):/cheese/.test(K)?E(100,74,16,6,'#f7cf3d'):E(100,74,14,5,'#c98a3a','opacity=".6"');
+   return s+ct+(/telur cheese/.test(K)?cheese(112,70,.5):'')}
+  // 早点小食
+  s+=plate(92);
+  if(/vadai/.test(K))return s+[78,108,94].map((x,i)=>E(x,88-i*8,18,10,'#b8742c')+E(x,86-i*8,6,3,'#7a4318')).join('')+E(148,104,12,6,'#f4f1e6');
+  if(/idli/.test(K))return s+[80,112,96].map((x,i)=>E(x,90-i*10,20,9,'#e9e3d3')+E(x,88-i*10,18,7,'#fbf8ef')).join('')+E(148,106,12,6,'#e8c044')+E(56,108,10,5,'#f4f1e6');
+  if(/samosa/.test(K))return s+[[78,92,0],[104,84,20],[122,96,-15]].map(([x,y,a])=>G(x,y,a,P('M-18 10L0 -18L18 10Z','#d99a3f')+L('M-14 8L0 -14L14 8','#b7782a',1.5))).join('')+chili(150,104);
+  if(/karipap/.test(K))return s+[[80,90,0],[112,88,25],[100,100,-10]].map(([x,y,a])=>G(x,y,a,P('M-20 4Q0 -24 20 4Z','#e0a848')+L('M-18 4h36','#b7782a',3,'stroke-dasharray="3 3"'))).join('');
+  if(/kuih/.test(K))return s+[['#e84f8a','#f6f0e4'],['#3fae5a','#f6f0e4'],['#f2c230','#e8743a']].map((cc,i)=>G(68+i*30,86,0,`<rect x="-12" y="-14" width="24" height="26" rx="2" fill="${cc[0]}"/>`+[-8,0,8].map(yy=>`<rect x="-12" y="${yy}" width="24" height="3" fill="${cc[1]}"/>`).join(''))).join('');
+  if(/popiah/.test(K))return s+[0,1,2].map(i=>G(80+i*20,86,-12,`<rect x="-10" y="-22" width="18" height="44" rx="8" fill="#e9c27a"/>`+E(-1,-22,9,3,'#6a9a3c'))).join('')+E(146,104,12,6,'#8a3a1a');
+  if(/puttu/.test(K)){for(let i=0;i<30;i++)s+=L(`M${70+r()*50} ${74+r()*20}q${(r()-.5)*16} ${(r()-.5)*8} ${(r()-.5)*20} ${(r()-.5)*10}`,'#fbf8ef',1.6);return s+sprinkle(140,98,10,6,['#fff'],14,r)+E(56,100,10,6,'#8a5a22')}
+  if(/poori/.test(K))return s+E(88,82,30,20,'#d9a050')+E(84,74,16,7,'#f2c878','opacity=".7"')+E(136,96,18,9,'#e8b83a')+sprinkle(136,96,12,5,['#3f8a2e'],6,r);
+  if(/nasi lemak/.test(K))return s+P('M70 104L100 56L130 104Z','#4d8a3a')+L('M100 56V104','#78b05e',2)+P('M84 104l16-26 16 26Z','#5e9c48','opacity=".7"');
+  const kind=/mee/.test(K)?'mee':/bihun/.test(K)?'bihun':'rice';s+=`<rect x="64" y="64" width="72" height="40" rx="6" fill="#fff" opacity=".7" stroke="#d6d0c2"/>`;
+  return s+(kind==='rice'?E(100,84,30,14,'#d9803a')+sprinkle(100,84,24,10,['#3f8a2e','#f2c230'],10,r):noodles(100,84,32,12,kind==='mee'?'#d9993a':'#efe2c4',kind==='mee'?'mee':'bihun',r))}
+ if(c==='mamak'||c==='ngm'||c==='mm'){
+  if(/sup/.test(K)&&!/goreng/.test(K)||/tomyam|tom yam|laksa|perisa|indo mee biasa|indo mee double/.test(K)&&!/goreng|nasi/.test(K)){
+   const broth=/tomyam|tom yam|thai/.test(K)?'#e8742e':/laksa/.test(K)?'#b5502a':/daging|ekor|tulang/.test(K)?'#9a5a2a':/sayur/.test(K)?'#d9c47a':'#e3b45a';
+   let ins='';const nt=/kuey teow/.test(K)?'kt':/bihun/.test(K)?'bihun':/maggi|indo|perisa|laksa/.test(K)?'maggi':/mee/.test(K)?'mee':'';
+   if(nt)ins+=noodles(100,72,40,6,nt==='bihun'?'#f3ead2':nt==='kt'?'#f6efe0':'#f0c35a',nt,r);
+   if(/ekor|tulang/.test(K))ins+=G(96,70,-10,`<rect x="-22" y="-5" width="44" height="10" rx="5" fill="#f2e6cf"/><circle cx="-22" cy="-5" r="6" fill="#f2e6cf"/><circle cx="-22" cy="5" r="6" fill="#f2e6cf"/>`)+chunk(118,74,'#6a2f1d',20);
+   ins+=tops(K.replace(/sup |perisa ayam/g,''),100,70,70,10,r,null);if(/thai|tomyam|tom yam/.test(K))ins+=lime(128,66,.7)+leafy(72,68,20,'#4f9a3a');if(/sup ayam|sup daging/.test(K))ins+=E(78,68,6,3,'#e87a2a')+E(118,70,5,3,'#f6efe0');
+   return s+bowl(broth,ins,'#fbfaf6',c==='mamak'?'#2f6fb5':'#b9442f')}
+  if(/nasi/.test(K)&&!/mee|bihun/.test(K)){s+=plate();
+   const col=/merah|usa/.test(K)?'#c8452a':/kunyit/.test(K)?'#e8b42a':/tomyam/.test(K)?'#e3712e':/kampung|belacan/.test(K)?'#9a6436':/cina|hailam|bujang/.test(K)?'#ecd8a8':/thai|paprik|cili/.test(K)?'#c9733a':c==='mamak'?'#d9803a':'#d8a254';
+   if(/pattaya/.test(K))return s+E(100,82,46,22,'#f2c43a')+E(100,79,42,18,'#f8d75a')+L('M70 74q10-8 20 0t20 0t20 0','#d02a1a',3)+cuke(146,96)+leafy(56,96,20);
+   s+=E(98,82,44,22,shade(col,-20))+E(98,78,40,18,col)+sprinkle(98,78,34,14,['#f2c230','#3f8a2e','#e87a2a','#fff6d8'],22,r);
+   if(/seketul|usa/.test(K))s+=drum(130,74,/usa/.test(K)?'#c0341f':'#b8651f',-20);if(/ladna|hailam/.test(K))s+=P('M64 78q34 14 70 0q-6 18-34 18T64 78Z',/ladna/.test(K)?'#f4ecd6':'#8a5a2a','opacity=".85"');
+   if(/paprik/.test(K))for(let i=0;i<6;i++)s+=chunk(70+r()*56,72+r()*14,['#d8261c','#3f8a2e','#f2c230'][i%3],r()*90,8);if(/kerabu/.test(K))s+=sprinkle(98,78,30,12,['#5aa13e','#9ad06a'],20,r);
+   if(/telur mata|bujang/.test(K))s+=egg(104,72,.9);if(/thai/.test(K))s+=leafy(72,72,30,'#2f7a2a')+leafy(124,70,-20,'#2f7a2a');
+   return s+tops(K.replace(/nasi goreng|telur mata|seketul/g,''),98,80,52,16,r,null)+(c==='mamak'?cuke(150,96)+cuke(156,90):'')}
+  // 炒面类
+  s+=plate();const nt=/kuey teow/.test(K)?'kt':/bihun/.test(K)?'bihun':/maggi|indo/.test(K)?'maggi':'mee';
+  const col=/tom ?yam/.test(K)?'#d8682a':/bandung/.test(K)?'#c0442e':c==='mamak'?(nt==='maggi'?'#c96a2a':'#c9762e'):nt==='bihun'?'#e3c48a':'#d6a050';
+  if(/campur|mix/.test(K))s+=noodles(86,82,40,14,'#d9993a','mee',r)+noodles(112,84,36,12,'#efe2c4','bihun',r);else s+=noodles(98,82,46,16,col,nt,r);
+  if(/ladna|kungfu|hong kong|hailam|bandung/.test(K))s+=P('M62 80q38 16 76 0q-8 20-38 20T62 80Z',/ladna/.test(K)?'#f3ead0':/bandung/.test(K)?'#c84a3a':'#8a5228','opacity=".85"');
+  if(/hong kong/.test(K))s+=sprinkle(98,78,30,10,['#e8b45a'],12,r);if(/pattaya/.test(K))s+=E(100,80,42,16,'#f6d24a','opacity=".95"')+L('M72 76q10-6 20 0t20 0t18 0','#d02a1a',3);
+  if(/double/.test(K))s+=noodles(108,76,30,10,shade(col,15),nt,r);if(/seketul/.test(K))s+=drum(130,74,'#b8651f',-20);
+  return s+tops(K.replace(/goreng|telur mata|seketul/g,' ')+(/telur mata/.test(K)?' telur mata':''),98,80,54,14,r,null)+(c==='mamak'?lime(150,96,.8):'')+sprinkle(98,80,36,12,['#3f8a2e'],8,r)}
+ if(c==='toast'){
+  if(/telur/.test(K)){s+=E(100,118,44,8,'#000','opacity=".12"')+P('M56 78Q60 118 100 118T144 78Z','#f6f3ec','stroke="#ddd6c6"')+E(100,78,44,12,'#f6f3ec','stroke="#ddd6c6"')+E(100,80,40,9,'#fffaf0');
+   const y=/kampung/.test(K)?'#ee8a0c':'#f3a614';return s+E(88,80,12,6,y)+E(112,80,12,6,y)+E(100,84,22,3,'#6b3a1a','opacity=".5"')+P('M150 60h10l2 50h-14Z','#3a2414')}
+  s+=plate();const steamd=/steam/.test(K),inner=/wholemeal/.test(K)?'#c79a62':steamd?'#fbf6ea':'#f2d6a0',crust=/wholemeal/.test(K)?'#8a5a2e':steamd?'#e8d6b0':'#b9782e';
+  if(/french/.test(K))return s+[0,1].map(i=>G(88+i*26,82-i*4,-8+i*12,`<rect x="-24" y="-18" width="48" height="36" rx="8" fill="#c9852e"/><rect x="-20" y="-14" width="40" height="28" rx="6" fill="#e9b456"/>`)).join('')+L('M80 78q10 10 30 0','#f3d27a',3)+E(140,100,8,5,'#fff');
+  if(/japan/.test(K))return s+G(100,78,-6,`<rect x="-26" y="-26" width="52" height="46" rx="8" fill="#b9782e"/><rect x="-22" y="-30" width="44" height="18" rx="6" fill="#d89a4a"/><rect x="-6" y="-34" width="14" height="9" rx="2" fill="#f8e08a"/>`)+L('M80 64q20 8 40 0','#c96a2a',3);
+  for(let i=0;i<2;i++){s+=G(84+i*30,84-i*6,-10+i*16,`<rect x="-26" y="-20" width="52" height="40" rx="10" fill="${crust}"/><rect x="-22" y="-16" width="44" height="32" rx="7" fill="${inner}"/>`+(steamd?'':L('M-18 -8h36M-18 2h36M-18 12h36','#9a5a20',1.4,'opacity=".4"')))}
+  if(/cheese/.test(K))s+=cheese(98,74,1);if(/susu/.test(K)&&!/milo/.test(K))s+=L('M70 74q10 8 22 0t22 0t20 0','#fff8ea',3);if(/peanut/.test(K))s+=P('M74 76q24-10 48 0t-48 6Z','#a8652a');if(/milo/.test(K))s+=sprinkle(98,78,34,12,['#5b3018','#7a4426'],50,r)+L('M70 74q10 8 22 0t22 0','#fff8ea',2);
+  if(/telur goyang/.test(K))s+=egg(140,96,.7);if(!/cheese|susu|peanut|milo/.test(K))s+=`<rect x="90" y="70" width="14" height="8" rx="2" fill="#f6dd7a"/>`+P('M74 86q10-4 20 0','#6f8f2a','opacity=".8"');
+  return s}
+ if(c==='korea'){
+  if(/rojak/.test(K)){s+=plate();for(let i=0;i<12;i++)s+=chunk(64+r()*72,70+r()*28,['#c98a3a','#e0b070','#b8652a'][i%3],r()*360,12);s+=P('M60 82q40 18 80 0q-10 22-40 22T60 82Z','#8a3a1a','opacity=".75"')+halfEgg(84,78)+halfEgg(118,80);
+   if(/mee/.test(K))s+=noodles(100,90,30,6,'#e0a83a','mee',r);if(/ayam/.test(K))s+=drum(128,74,'#b8651f',-20);return s+sprinkle(100,80,40,12,['#c98a4b'],18,r)+L('M60 70l14 4M66 64l10 8','#6aa84a',2)}
+  if(/tambah/.test(K)){s+=plate(92,46,20);if(/mata/.test(K))return s+egg(100,88,1.2);if(/dadar/.test(K))return s+E(100,88,30,14,'#e8b42a')+E(100,86,26,11,'#f6cf4a');if(/mozzarella/.test(K))return s+E(100,88,26,10,'#fff2c4')+L('M90 86q4 -30 10 -50M106 86q-2-24 6-44','#fff2c4',4);return s+cheese(100,86,1.4)}
+  s+=plate();const col=/carbonara/.test(K)?'#e8957a':/seoul/.test(K)?'#b86a2a':/2x/.test(K)?'#a8201a':'#d23a24';
+  s+=noodles(92,82,40,14,col,'maggi',r);if(/carbonara/.test(K))s+=P('M70 80q24 -6 44 4q-8 12-26 10T70 80Z','#f8e8d0','opacity=".8"');if(/cheese/.test(K))s+=P('M80 74q20-8 40 2q-4 14-22 12T80 74Z','#f7cf3d');
+  s+=sausage(130,78,70)+sausage(142,86,75);if(/cheese\)/.test(K)||/sosej \+ cheese/.test(K))s+=cheese(100,72,.9);if(/telur/.test(K))s+=egg(70,76,.85);if(/2x/.test(K))s+=chili(60,96,20)+chili(70,100,-10);return s}
+ if(c==='lauk'){s+=plate();
+  if(/sayur/.test(it.gt.toLowerCase())||/kailan|kangkung|kacang|sayur|cendawan goreng/.test(K)){
+   if(/kacang/.test(K))for(let i=0;i<12;i++)s+=L(`M${62+r()*20} ${70+r()*30}q30 ${(r()-.5)*10} ${50+r()*20} ${(r()-.5)*14}`,'#3f8a2e',3.2);
+   else if(/cendawan/.test(K))for(let i=0;i<10;i++)s+=mush(66+r()*68,72+r()*26,r()*40-20);
+   else if(/kailan/.test(K))for(let i=0;i<7;i++)s+=G(70+r()*60,74+r()*22,r()*60-30,`<rect x="-18" y="-2.5" width="26" height="5" rx="2.5" fill="#9cc96a"/>`+E(12,0,10,7,'#2f6f2a'));
+   else if(/kangkung/.test(K))for(let i=0;i<10;i++)s+=G(64+r()*72,72+r()*26,r()*180,E(0,0,14,3.5,'#2f7a2a')+L('M-14 0h-8','#8ac05a',2));
+   else{for(let i=0;i<10;i++)s+=chunk(66+r()*68,72+r()*26,['#3f8a2e','#e87a2a','#f6efe0','#2f6f2a','#d8261c'][i%5],r()*180,9)}
+   if(/belacan/.test(K))s+=sprinkle(100,84,40,16,['#b8452a','#d8642a'],20,r);if(/ikan masin/.test(K))s+=sprinkle(100,84,40,16,['#e6c48a'],12,r);return s+(/belacan/.test(K)?chili(120,76,20):'')}
+  const sea=/udang/.test(it.gt.toLowerCase()),sc=/merah/.test(K)?'#c0341f':/kicap|halia kicap/.test(K)?'#5a2a12':/kunyit/.test(K)?'#e3a52a':/manis/.test(K)?'#e8742a':/pedas/.test(K)?'#b5281a':/paprik/.test(K)?'#c9632a':/cendawan/.test(K)?'#8a5a32':/halia/.test(K)?'#d9b06a':'#d9a050';
+  const tep=/tepung|kunyit/.test(K);if(!tep)s+=E(100,84,48,18,sc,'opacity=".55"');
+  for(let i=0;i<6;i++){const x=66+r()*68,y=72+r()*24;s+=sea?(i%2?shrimp(x,y,r()*360,tep?'#e3b066':'#f07b3f'):ring(x,y,tep?'#e8c27a':'#f4e6c8',r()*90)):chunk(x,y,tep?'#d99a4a':shade(sc,-20),r()*360,13)}
+  if(/halia/.test(K))for(let i=0;i<8;i++)s+=L(`M${70+r()*60} ${74+r()*20}l8 2`,'#f2dc9a',2);if(/paprik/.test(K))s+=sprinkle(100,84,40,14,['#3f8a2e','#f2c230','#d8261c'],14,r);if(/cendawan/.test(K))for(let i=0;i<4;i++)s+=mush(70+r()*60,76+r()*16);
+  if(/pedas|merah/.test(K))s+=chili(126,74,20)+chili(80,96,-10);if(tep)s+=E(150,100,10,6,'#d8402a')+lime(56,100,.7);if(/manis/.test(K))s+=onion(90,80)+chunk(110,90,'#3f8a2e',20,7);return s}
+ // —— 饮料 ——
+ const ais=/ais|lychee|cincau|sirap|bandung|kosong|lemon|barli/.test(K)&&!/suam/.test(K);
+ if(c==='teh'){
+  const tc=/teh o limau|teh o ais/.test(K)?'#b8601e':/teh o|kopi o/.test(K)?'#8a3f12':/kopi/.test(K)?'#6a3a1e':/teh c/.test(K)?'#c27a3e':/masala/.test(K)?'#b8763a':/halia/.test(K)?'#c8874a':/teh tarik/.test(K)?'#c8874a':null;
+  if(/milo tabur/.test(K))return s+glass('#6b3e22',{ice:1,top:44,straw:1,rim:sprinkle(100,40,30,6,['#5b3018','#7a4426'],50,r)+P('M76 34q24-22 48 0Z','#7a4426')+(/godzilla|ice cream/.test(K)?E(100,24,18,14,'#fbf4e4')+E(94,20,5,4,'#fff'):'')});
+  if(/milo|nescafe/.test(K))return s+glass('#6b3e22',{foam:'#a8714a',top:42});
+  if(/nestlo|horlicks/.test(K))return s+mug('#d9b98c','#e6402e',{band:'#f6d24a'});
+  if(/nestum/.test(K))return s+mug('#e6d2a8','#f4f1e8',{band:'#7a4a8a',bits:sprinkle(100,41,26,4,['#c9a06a'],14,r)});
+  if(/sirap bandung/.test(K))return s+glass('#f2a0b8',{ice:1,straw:1,bits:/cincau/.test(K)?[0,1,2].map(i=>`<rect x="${84+i*12}" y="${100+i%2*6}" width="10" height="10" rx="2" fill="#1e1410"/>`).join(''):''});
+  if(/sirap lychee/.test(K))return s+glass('#e85a85',{ice:1,straw:1,bits:lychee(92,100)+lychee(106,108)+lychee(100,92)});
+  if(/sirap limau/.test(K))return s+glass('#e0457a',{ice:1,straw:1,rim:lime(130,34,.9)});
+  if(/^sirap/.test(K))return s+glass('#e0457a',{ice:1,straw:1});
+  if(/air suam/.test(K))return s+glass('#e6f2f5',{hot:1,top:46});if(/kosong/.test(K))return s+glass('#e6f2f5',{ice:1,top:40});
+  if(/barli/.test(K))return s+glass('#efe6c8',{ice:1,bits:sprinkle(100,110,18,8,['#d9c69a'],18,r),rim:/lemon/.test(K)?E(130,34,10,10,'#f6d84a')+E(130,34,8,8,'#fbeaa0'):''});
+  if(/honey/.test(K))return s+glass(/tea/.test(K)?'#c8762a':'#f0b83a',{ice:1,rim:E(130,34,10,10,'#f6d84a')+E(130,34,8,8,'#fbeaa0'),layer:'#e8a020'});
+  if(/lemon/.test(K))return s+glass(/tea/.test(K)?'#b8601e':'#f5e27a',{ice:1,rim:E(130,34,10,10,'#f6d84a')+E(130,34,8,8,'#fbeaa0')});
+  if(/asam boi/.test(K))return s+glass('#b8601e',{ice:1,rim:lime(130,34,.9),bits:E(100,110,7,7,'#7a1a2a')});
+  if(/^limau/.test(K))return s+glass('#dfe88a',{ice:1,rim:lime(130,34,.9),bits:lime(96,104,.6)});
+  if(/teh o limau/.test(K))return s+glass('#b8601e',{ice:1,rim:lime(130,34,.9)});
+  if(/lychee/.test(K))return s+glass('#d8a050',{ice:1,straw:1,bits:lychee(92,102)+lychee(108,108)});
+  if(/cincau/.test(K))return s+glass('#c8874a',{ice:1,straw:1,bits:[0,1,2].map(i=>`<rect x="${82+i*13}" y="${102+i%2*6}" width="11" height="11" rx="2" fill="#1e1410"/>`).join('')});
+  if(/teh c halia/.test(K))return s+glass('#c27a3e',{layer:'#f4ead8',hot:1,top:42,rim:E(128,38,6,4,'#e8d08a')});
+  if(/teh c|kopi c/.test(K))return s+glass(tc,{layer:'#f4ead8',hot:1,top:42});
+  if(/masala/.test(K))return s+mug('#b8763a','#f4f1e8',{band:'#c0341f',bits:L('M120 30L132 44','#8a4a1e',4)});
+  if(/halia/.test(K))return s+glass(tc,{hot:1,top:42,foam:/teh halia|kopi halia/.test(K)?'#e8c89a':'',rim:E(130,38,7,4,'#e8d08a')+E(124,34,6,4,'#e8d08a')});
+  return s+glass(tc||'#c8874a',{hot:1,top:42,foam:/tarik/.test(K)?'#f1dcc0':''})}
+ if(c==='kopi'){
+  if(/coke \/ sprite|coke/.test(K)&&/sprite/.test(K))return s+can(52,92,'#d0201e','#fff',.8)+can(84,92,'#2f9a4a','#f2e04a',.8)+can(116,92,'#1f4fa8','#fff',.8)+can(148,92,'#2a8a3a','#fff',.8);
+  if(/100 plus/.test(K))return s+can(100,88,'#f4f6fa','#1f5fb5',1.1);if(/f&n/.test(K))return s+can(100,88,'#f2c230','#6a3a12',1.1)+E(140,110,10,10,'#f6d84a');
+  if(/soya/.test(K))return s+glass('#efe2c0',{ice:1,straw:1,bits:sprinkle(150,112,8,4,['#e8d48a'],6,r)});
+  if(/water/.test(K))return s+(/big/.test(K)?bottle(100,1.2):bottle(100,.85));
+  if(/xtra joss/.test(K))return s+glass('#f39a2b',{ice:1,straw:1,bits:sprinkle(100,90,16,26,['#ffd59a'],20,r)});
+  const body=/bru/.test(K)?'#2f8a4a':/radix/.test(K)?'#e8742a':/jantan/.test(K)?'#b8201a':/ali cafe/.test(K)?'#2a4f9a':/goat/.test(K)?'#f4f1e8':/misai/.test(K)?'#6a8a3a':/ginseng/.test(K)?'#d8b25a':'#5a3a2a';
+  const liq=/goat/.test(K)?'#c9a27a':/jantan/.test(K)?'#3e2416':'#6a4026';
+  const bits=/tongkat/.test(K)?L('M150 112l18-40','#8a5a2a',5)+L('M156 98l8-4','#8a5a2a',3):/misai/.test(K)?leafy(156,104,30,'#4f8a3a')+leafy(150,96,-20,'#5aa13e'):/ginseng/.test(K)?L('M152 112q6-20 2-40M154 98l10 6M154 92l-8 4','#d8b07a',4):/goat/.test(K)?`<rect x="148" y="78" width="18" height="34" rx="5" fill="#fff" stroke="#ddd"/>`:'';
+  return s+mug(liq,body,{foam:/goat/.test(K)?'#e6cfa8':'',bits,band:/cni/.test(K)?'#b8201a':''})}
+ if(c==='juice'){
+  if(/abc/.test(K))return s+E(100,128,48,7,'#000','opacity=".12"')+P('M50 92Q54 128 100 128T150 92Z','#f4f1e8','stroke="#2f5fa8" stroke-width="2"')+L('M56 108q44 14 88 0','#2f5fa8',3)+P('M56 94Q70 24 100 20T144 94Z','#fbf4f6')+L('M74 40q12 30 0 50M100 24q8 40 0 66M124 44q-6 30 6 48','#e0457a',6,'opacity=".8"')+L('M86 40q8 26 -2 48','#7a3a1a',4,'opacity=".7"')+sprinkle(100,90,40,6,['#f2c230','#4f8a3a','#c98a4b'],26,r)+(/special/.test(K)?E(100,22,14,10,'#fbe4a0')+E(96,18,5,3,'#fff'):'');
+  if(/kelapa/.test(K))return s+E(100,128,40,7,'#000','opacity=".12"')+E(96,90,42,38,'#5a9a3a')+E(96,58,30,10,'#f4f1e2')+E(96,58,24,7,'#e6f0ea')+L('M110 58L122 14','#fff',5)+E(134,24,8,8,'#a64ac9')+E(138,30,5,5,'#c97ae0');
+  const J=[[/watermelon lychee/,'#f2758a',lychee(132,104)],[/apple lychee/,'#ece7b0',lychee(132,104)],[/apple asam/,'#e8e3a0',E(132,104,7,7,'#7a1a2a')],[/2 mixed/,'#f39a2b',null,'#f0516a'],[/watermelon/,'#f0516a',P('M120 100h26l-13 18Z','#f0516a','stroke="#3f8a2e" stroke-width="3"')],[/orange/,'#f7a21b',E(134,104,11,11,'#f7a21b')+E(134,104,8,8,'#fcd07a')],[/apple/,'#e9e6a0',E(134,104,10,10,'#d8282c')+L('M134 94v-6','#6a3a1a',2)],
+   [/pineapple/,'#f8d64a',P('M124 112l10-20 10 20Z','#f8d64a','stroke="#d9a520" stroke-width="2"')+P('M130 92l4-10 4 10Z','#3f8a2e')],[/star/,'#f2e36a',P('M134 92l3 8 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z','#f2d63a')],[/carrot milk/,'#f6b77a',P('M126 96l16 4-12 14Z','#f07a1e')],[/carrot/,'#f28a2a',P('M126 96l16 4-12 14Z','#f07a1e')+L('M140 98l6-6','#3f8a2e',2)],
+   [/cucumber/,'#bfe39a',cuke(134,104)],[/tomato/,'#e2452f',E(134,104,10,9,'#e2452f')+P('M130 96l4-3 4 3Z','#3f8a2e')],[/lychee/,'#f3ecd6',lychee(132,104)+lychee(142,110)]];
+  for(const [re,col,side,layer] of J)if(re.test(K))return s+cup(col,{side:side?G(0,0,0,side):'',layer:layer||(/milk/.test(K)?'#fbe2c4':'')});
+ }
+ return s+plate()}
+function art(it){const K=(it.ms+' '+it.n+' '+it.gt).toLowerCase(),c=it.cid,r=rnd(hs('g'+it.ms+it.gt));let s=art0(it);
+ const food=!/teh|kopi|juice/.test(c);
+ if(food&&/nasi goreng|goreng|nasi lemak|kampung/.test(K)&&!/roti bakar|tepung|kunyit|kacang|cendawan goreng/.test(K))s+=garnish(100,78,34,12,r);
+ if(food&&(/sup|tomyam|tom yam|nasi goreng|mee|bihun|kuey|maggi|roti canai|murtabak|naan|tosai|capati/.test(K)||['mamak','ngm','mm','lauk'].includes(c))&&!/tepung/.test(K))s+=steam(100).replace('opacity=".75"','opacity=".55"');
+ return `<g filter="url(#pop)">${s}</g><rect width="200" height="150" fill="url(#sheen)"/>`}
+const ART={};const svgOf=it=>{const k=it.cid+'|'+it.ms+'|'+it.gt;const vb=/teh|kopi|juice/.test(it.cid)?'0 0 200 150':'16 22 168 126';return ART[k]||(ART[k]=`<svg viewBox="${vb}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${art(it)}</svg>`)};
+const DEFS=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c99a68"/><stop offset="1" stop-color="#9d6c40"/></linearGradient>
+<radialGradient id="mat" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></radialGradient>
+<radialGradient id="plate" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".8" stop-color="#f1ede4"/><stop offset="1" stop-color="#ddd6c8"/></radialGradient>
+<radialGradient id="well" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#fbfaf6"/><stop offset="1" stop-color="#e9e4d8"/></radialGradient>
+<radialGradient id="rice" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ebe3cf"/></radialGradient>
+<radialGradient id="sheen" cx=".28" cy=".18" r=".75"><stop offset="0" stop-color="#fff6e0" stop-opacity=".35"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a1206" stop-opacity=".22"/></radialGradient>
+<filter id="blur"><feGaussianBlur stdDeviation="2.5"/></filter>
+<filter id="pop" x="-5%" y="-5%" width="110%" height="110%"><feColorMatrix type="saturate" values="1.22"/><feComponentTransfer><feFuncR type="linear" slope="1.05"/><feFuncG type="linear" slope="1.02"/></feComponentTransfer></filter>
+</defs></svg>`;
+
+// ===== 三种语言 =====
+const T={
+zh:{title:'Famous Nasi Kandar 菜单',intro:'24 小时营业。挑好菜点 ＋，最后把点单给服务员看，或让手机用马来语读出来。',search:'搜菜名，如：炒饭 / goreng / 奶茶',all:'全部',fav:'★ 我的收藏',mild:'不辣',up:'价格 低→高',down:'价格 高→低',empty:'没有符合条件的菜，换个筛选试试。',
+ rec:'招牌',hot:'辣',from:'起',ordered:'已点',add:'加入点单',my:'我的点单',none:'还没点菜，在菜单里点 ＋ 加进来。',manis:'饮料少糖',pedas:'少辣',tak:'完全不要辣',sini:'堂食',bungkus:'打包',meja:'桌号',optional:'可不填',
+ total:'合计',tax:'含税约',market:'时价',show:'出示给服务员',clear:'清空',undo:'撤销清空',speak:'朗读给服务员听',copy:'复制文字',copied:'已复制',copyfail:'复制失败，可以长按文字复制',
+ tapline:'点任意一行可单独朗读那道菜。手机没有马来语语音时会用印尼语读，发音几乎一样。',added:'已加入：',nospeech:'这个浏览器不能朗读，直接把屏幕给服务员看',
+ hotw:'热',icew:'冰',size:['小杯','大杯','16oz 杯','特大杯'],var:{Mee:'黄面',Bihun:'米粉','Kuey Teow':'粿条',Maggi:'美极面',Ayam:'鸡',Daging:'牛肉',Udang:'虾',Sotong:'鱿鱼'},
+ tipsT:'自己搭一顿',tips:['一顿饭 = 一份主食 + 一杯饮料，想均衡再加一份青菜或一个蛋。','早上常见：印度煎饼、烤面包配半熟蛋、多萨脆饼、原味椰浆饭。','想清淡：汤类、蒸米糕、全麦薄饼，饮料选温开水。','点 ☆ 收藏喜欢的菜，下次在“我的收藏”里找。'],
+ cheatT:'点餐小抄（马来语）',cheat:[['Kurang manis','少糖'],['Tak nak pedas','不要辣'],['Bungkus','打包'],['Makan sini','堂食'],['Ais','加冰'],['Panas','热的']],
+ foot:'图片是按菜名画的示意插画，实际出餐以店里为准。价格为菜单价（RM），以店内结账为准。'},
+en:{title:'Famous Nasi Kandar Menu',intro:'Open 24 hours. Tap ＋ to add dishes, then show your order to the waiter — or let your phone read it out in Malay.',search:'Search, e.g. fried rice / goreng / tea',all:'All',fav:'★ Favourites',mild:'Not spicy',up:'Price low→high',down:'Price high→low',empty:'Nothing matches. Try another filter.',
+ rec:'Signature',hot:'Spicy',from:'from',ordered:'Added',add:'Add to order',my:'My order',none:'Nothing yet — tap ＋ on a dish to add it.',manis:'Less sugar in drinks',pedas:'Less spicy',tak:'Not spicy at all',sini:'Dine in',bungkus:'Take away',meja:'Table',optional:'optional',
+ total:'Total',tax:'incl. tax ≈',market:'market price',show:'Show to waiter',clear:'Clear',undo:'Undo',speak:'Read it out',copy:'Copy text',copied:'Copied',copyfail:'Copy failed — press and hold the text to copy',
+ tapline:'Tap any line to hear just that dish. If your phone has no Malay voice it uses Indonesian, which sounds almost the same.',added:'Added: ',nospeech:'This browser can’t read aloud — just show the screen to the waiter',
+ hotw:'Hot',icew:'Iced',size:['Small','Large','16oz cup','Jumbo'],var:{Mee:'Yellow noodles',Bihun:'Rice vermicelli','Kuey Teow':'Flat rice noodles',Maggi:'Maggi noodles',Ayam:'Chicken',Daging:'Beef',Udang:'Prawn',Sotong:'Squid'},
+ tipsT:'Build your meal',tips:['A meal = one main + one drink. Add greens or an egg for balance.','Typical breakfast: roti canai, toast with soft-boiled eggs, thosai, plain nasi lemak.','Something light: soups, idli, chapati, with warm water.','Tap ☆ to save dishes you like; find them under “Favourites”.'],
+ cheatT:'Useful Malay phrases',cheat:[['Kurang manis','less sugar'],['Tak nak pedas','not spicy'],['Bungkus','take away'],['Makan sini','dine in'],['Ais','iced'],['Panas','hot']],
+ foot:'Pictures are illustrations drawn from the dish names; the real dish may look different. Prices are menu prices in RM; the final bill is set by the restaurant.'},
+ms:{title:'Menu Famous Nasi Kandar',intro:'Dibuka 24 jam. Tekan ＋ untuk pilih makanan, kemudian tunjuk pesanan kepada pelayan.',search:'Cari, cth. nasi goreng / teh',all:'Semua',fav:'★ Kegemaran',mild:'Tak pedas',up:'Harga rendah→tinggi',down:'Harga tinggi→rendah',empty:'Tiada padanan. Cuba tapis lain.',
+ rec:'Pilihan',hot:'Pedas',from:'dari',ordered:'Dipilih',add:'Tambah',my:'Pesanan saya',none:'Belum ada pesanan — tekan ＋ pada menu.',manis:'Air kurang manis',pedas:'Kurang pedas',tak:'Tak nak pedas',sini:'Makan sini',bungkus:'Bungkus',meja:'Meja',optional:'pilihan',
+ total:'Jumlah',tax:'termasuk cukai ≈',market:'harga semasa',show:'Tunjuk kepada pelayan',clear:'Kosongkan',undo:'Batal',speak:'Bacakan',copy:'Salin teks',copied:'Disalin',copyfail:'Gagal menyalin — tekan lama pada teks',
+ tapline:'Tekan mana-mana baris untuk dengar satu hidangan.',added:'Ditambah: ',nospeech:'Pelayar ini tidak boleh membaca — tunjukkan skrin kepada pelayan',
+ hotw:'Panas',icew:'Ais',size:['Kecil','Besar','Ais Cup','Jumbo'],var:{Mee:'Mee',Bihun:'Bihun','Kuey Teow':'Kuey Teow',Maggi:'Maggi',Ayam:'Ayam',Daging:'Daging',Udang:'Udang',Sotong:'Sotong'},
+ tipsT:'Idea hidangan',tips:['Satu hidangan = makanan utama + minuman. Tambah sayur atau telur supaya seimbang.','Sarapan biasa: roti canai, roti bakar dengan telur separuh masak, tosai, nasi lemak biasa.','Nak yang ringan: sup, idli, capati, dengan air suam.','Tekan ☆ untuk simpan hidangan kegemaran.'],
+ cheatT:'',cheat:[],foot:'Gambar ialah ilustrasi berdasarkan nama hidangan. Harga ialah harga menu dalam RM; bil akhir ditentukan oleh kedai.'}};
+const CN={nl:{zh:'椰浆饭',en:'Nasi Lemak'},roti:{zh:'煎饼·馕',en:'Roti & Breads'},india:{zh:'南印早点',en:'South Indian'},mamak:{zh:'嘛嘛炒',en:'Mamak Fried'},toast:{zh:'烤面包',en:'Toast'},korea:{zh:'火鸡面·罗惹',en:'Korean & Rojak'},
+ ngm:{zh:'马来炒饭·汤',en:'Malay Rice & Soup'},mm:{zh:'马来炒面',en:'Malay Noodles'},lauk:{zh:'马来配菜',en:'Malay Dishes'},teh:{zh:'茶·咖啡',en:'Tea & Coffee'},kopi:{zh:'特调·汽水',en:'Specials & Soft Drinks'},juice:{zh:'果汁·刨冰',en:'Juice & ABC'}};
+const CNOTE={nl:'Rice cooked in coconut milk with sambal, anchovies, peanuts, egg and cucumber — Malaysia’s national dish.',roti:'Roti canai is hand-tossed flatbread, served with curry for dipping.',india:'Thosai is a crispy fermented rice crepe; uthappam is the thick version; appam is a bowl-shaped crepe.',
+ mamak:'Indian-Muslim style wok-fried dishes: sweet, spicy and savoury.',toast:'Kopitiam classic: toast with soft-boiled eggs and coffee.',korea:'Buldak sets: A = 2 sausages + cheese; B = also an egg. Very spicy!',ngm:'Malay-kitchen fried rice and soups.',mm:'Malay-style stir-fried and soup noodles.',lauk:'Side dishes to share or eat with rice.',
+ teh:'Teh = tea, Kopi = coffee; “O” = no milk, “C” = evaporated milk. Hot take-away +RM0.40.',kopi:'Tongkat Ali, Kopi Jantan etc. are local herbal “energy” coffees.',juice:'ABC = Malaysian shaved ice with red beans, corn, jelly and syrup.'};
+const GEN={'Roti Canai 印度煎饼':'Roti Canai','Roti Sarang Burung 鸟巢煎饼':"Bird's Nest Roti",'Murtabak 夹馅大煎饼':'Murtabak','Naan 印度烤馕':'Naan','Capati 全麦薄饼':'Chapati','Tosai 多萨脆饼':'Thosai','Uthappam 厚米饼':'Uthappam','Appom Special 碗形米饼':'Appam',
+ 'Nasi Goreng 炒饭':'Fried Rice','Mee / Bihun / Kuey Teow 炒面 / 米粉 / 粿条':'Fried Noodles','Nasi Goreng 马来炒饭':'Fried Rice','冬阴功汤 面 / 米粉 / 粿条':'Tom Yam Noodle Soup','炒 面 / 米粉 / 美极 / 粿条':'Fried Noodles',
+ 'Ayam / Daging 鸡 / 牛肉':'Chicken/Beef','Udang / Sotong 虾 / 鱿鱼':'Prawn/Squid','Telur 蛋类':'Egg','Add On 加料':'Add-on'};
+const GHEAD={'Roti Canai 印度煎饼':'Roti Canai','Roti Sarang Burung 鸟巢煎饼':"Bird's Nest Roti",'Murtabak 夹馅大煎饼':'Stuffed roti','Naan 印度烤馕':'Naan bread','Capati 全麦薄饼':'Chapati','Tosai 多萨脆饼':'Thosai (dosa)','Uthappam 厚米饼':'Uthappam','Appom Special 碗形米饼':'Appam','Breakfast 早点小食':'Breakfast bites',
+ 'Nasi Goreng 炒饭':'Fried rice','Mee / Bihun / Kuey Teow 炒面 / 米粉 / 粿条':'Fried noodles','Maggi 美极快熟面':'Maggi noodles','Roti Bakar 烤面包':'Toast','Roti Steam 蒸面包':'Steamed bread','Telur 半熟蛋（1套 2颗）':'Soft-boiled eggs (2)','Buldak 三养火鸡面':'Buldak spicy ramen','Add On 加料':'Add-ons','Rojak 罗惹（花生酱拌炸物）':'Rojak (fritters in peanut sauce)',
+ 'Nasi Goreng 马来炒饭':'Malay fried rice','Sup Melayu 马来汤':'Malay soups','Telur 蛋类':'Eggs','冬阴功汤 面 / 米粉 / 粿条':'Tom yam noodle soup','炒 面 / 米粉 / 美极 / 粿条':'Fried noodles','Ayam / Daging 鸡 / 牛肉':'Chicken / Beef','Udang / Sotong 虾 / 鱿鱼':'Prawn / Squid','Sayur 蔬菜':'Vegetables'};
+const PH=[['Telur Bawang Cili','egg, onion & chilli'],['Ayam Goreng','fried chicken'],['Ayam Sambal','sambal chicken'],['Ayam Rendang','chicken rendang'],['Daging Rendang','beef rendang'],['Ikan Sambal','sambal fish'],['Udang Sambal','sambal prawn'],
+ ['Goreng Tepung','battered & deep-fried'],['Masak Merah','red chilli sauce'],['Goreng Kunyit','turmeric fried'],['Masak Kicap','soy sauce'],['Masak Manis','sweet & sour'],['Masak Halia Kicap','ginger & soy'],['Masak Halia','ginger stir-fry'],['Masak Pedas','spicy'],['Masak Paprik','paprik (Thai chilli stir-fry)'],
+ ['Telur Mata','fried egg'],['Telur Goyang','soft-boiled egg'],['Telur Dadar','omelette'],['Gula Melaka','palm sugar'],['Ikan Masin','salted fish'],['Cili Api',"bird's-eye chilli"],['Double Cheese','double cheese'],['Cheese Double','double cheese'],['Cheese Garlic Double','double cheese & garlic'],['Garlic Butter','garlic butter'],['Hong Kong','Hong Kong style'],['Tom Yam','tom yam'],['Ayam (Seketul)','whole chicken piece'],['Mee + Bihun Mix','mixed noodles'],['Dadar Thai','Thai omelette'],['Mata Thai','Thai fried egg']];
+const WD={Biasa:'plain',Special:'special',Bawang:'onion',Cili:'chilli',Telur:'egg',Pisang:'banana',Planta:'margarine',Susu:'condensed milk',Boom:'boom (thick & sweet)',Cheese:'cheese',Kaya:'kaya',Milo:'Milo powder',Horlicks:'Horlicks powder',Petak:'square-cut',Tampal:'egg-pressed',Jantan:'double-layer',Tisu:'tissue (crispy cone)',Sardin:'sardine',Goreng:'stir-fried',
+ Ayam:'chicken',Daging:'beef',Kambing:'mutton',Mozzarella:'mozzarella',Garlic:'garlic',Butter:'butter',Kashmiri:'Kashmiri (dried fruit)',Ghee:'ghee',Paper:'paper (extra thin)',Masala:'masala potato',Manis:'sweet',Rendang:'rendang',Sambal:'sambal',Ikan:'fish',Udang:'prawn',Sotong:'squid',Pattaya:'wrapped in omelette',Kampung:'kampung (anchovy & greens)',Thai:'Thai style',
+ Merah:'red sauce',Kunyit:'turmeric',Seafood:'seafood',Belacan:'shrimp paste',USA:'USA style',Cendawan:'mushroom',Hailam:'Hainanese',Paprik:'paprik',Ladna:'ladna (egg gravy)',Kerabu:'kerabu (herb salad)',Cina:'Chinese style',Tomyam:'tom yam',Campur:'mixed',Sayur:'vegetable',Bandung:'bandung gravy',Kungfu:'kungfu gravy',Bistik:'steak-style egg',Bungkus:'omelette-wrapped',Double:'double',Merah:'red sauce',Dadar:'omelette'};
+const EO={'Roti Special':'Roti Canai · special','Tandoori Ayam':'Tandoori chicken','Vadai':'Vadai (lentil fritter)','Idli':'Idli (steamed rice cake)','Samosa':'Samosa','Kuih Melayu':'Malay kuih (cakes)','Popiah':'Popiah (spring roll)','Karipap':'Curry puff','Puttu Mayam (1pc)':'Putu mayam (string hoppers)','Poori Masala (1pc)':'Poori with potato masala',
+ 'Nasi Lemak Bungkus':'Nasi lemak (small pack)','Mee Goreng (Eco Pack)':'Fried noodles (eco pack)','Nasi Goreng (Eco Pack)':'Fried rice (eco pack)','Bihun Goreng (Eco Pack)':'Fried vermicelli (eco pack)',
+ 'Roti Bakar':'Toast with butter & kaya','Roti Bakar Cheese':'Cheese toast','Roti Bakar Susu':'Condensed milk toast','Roti Bakar Telur Goyang':'Toast with soft-boiled egg','Roti Bakar Peanut Butter':'Peanut butter toast','French Toast':'French toast','Japan Toast':'Japanese thick toast','Roti Bakar Milo Susu':'Milo & condensed milk toast','Roti Wholemeal Bakar':'Wholemeal toast',
+ 'Roti Steam':'Steamed bread','Roti Steam Susu':'Steamed bread with condensed milk','Roti Steam Peanut Butter':'Steamed bread with peanut butter','Roti Wholemeal Steam':'Steamed wholemeal bread','Telur Ayam ½ Masak Biasa':'Soft-boiled eggs','Telur Ayam ½ Masak Kampung':'Soft-boiled kampung eggs',
+ 'Rojak Biasa':'Rojak','Rojak Mee':'Rojak with noodles','Rojak Ayam':'Rojak with chicken','Nasi Bujang':'Simple fried rice','Sup Ayam':'Chicken soup','Sup Daging':'Beef soup','Sup Sotong':'Squid soup','Sup Udang':'Prawn soup','Sup Sayur':'Vegetable soup','Sup Ekor':'Oxtail soup','Sup Campur':'Mixed soup','Sup Tulang':'Beef bone soup',
+ 'Mee Sup Thai':'Thai noodle soup','Kuey Teow Sup Thai':'Thai flat noodle soup','Maggi Sup Thai':'Thai Maggi soup','Bihun Sup Thai':'Thai vermicelli soup',
+ 'Sayur Campur':'Mixed vegetables','Kailan Ikan Masin':'Kailan with salted fish','Kailan Belacan':'Kailan with shrimp paste','Kangkung Belacan':'Water spinach with shrimp paste','Kangkung Ikan Masin':'Water spinach with salted fish','Kacang Panjang Goreng':'Stir-fried long beans','Cendawan Goreng':'Stir-fried mushrooms',
+ 'Indo Mee Biasa':'Indomie soup','Indo Mee Double':'Indomie soup (double)','Indo Mee Goreng':'Indomie fried','Indo Mee Goreng Double':'Indomie fried (double)','Sup':'Maggi soup','Sup Double':'Maggi soup (double)','Asam Laksa':'Maggi asam laksa','Perisa Ayam':'Maggi chicken soup','Perisa Tomyam':'Maggi tom yam soup',
+ 'Telur Mata':'Fried egg','Telur Dadar':'Omelette','Cheese Slice':'Cheese slice','Mozzarella Cheese (50g)':'Mozzarella (50g)'};
+const DEN={'Teh Tarik / Kopi':'Pulled milk tea / Coffee','Teh O / Kopi O':'Black tea / Black coffee (sweet)','Teh C / Kopi C':'Tea / Coffee with evaporated milk','Teh Halia / Kopi Halia':'Ginger tea / Ginger coffee','Teh C Halia':'Ginger tea with evaporated milk','Teh Masala':'Masala spiced tea','Teh Ais Cincau':'Iced milk tea with grass jelly','Teh O Ais Lychee':'Iced lychee tea',
+ 'Milo / Nescafe':'Milo / Nescafé','Milo Tabur (Dinosaur)':'Milo Dinosaur (extra powder)','Milo Tabur Godzilla':'Milo Godzilla (with ice cream)','Nestlo / Horlicks':'Nestlo / Horlicks','Nestum':'Nestum cereal drink','Sirap':'Rose syrup','Sirap Limau':'Rose syrup with lime','Sirap Bandung':'Bandung (rose milk)','Sirap Bandung Cincau':'Bandung with grass jelly','Sirap Lychee':'Lychee syrup',
+ 'Limau':'Lime juice','Teh O Limau':'Lime tea','Teh O Limau Asam Boi':'Lime tea with sour plum','Lemon':'Lemonade','Lemon Tea':'Lemon tea','Honey Lemon':'Honey lemon','Honey Lemon Tea':'Honey lemon tea','Barli':'Barley water','Barli Lemon':'Barley lemon','Air Suam':'Warm water','Ais Kosong (Air Sejuk)':'Iced water',
+ 'Bru Coffee':'Bru coffee','Tongkat Ali':'Tongkat Ali coffee','Hi Goat (Susu Kambing)':'Goat milk coffee','Kopi Radix':'Radix coffee','Kopi Jantan':'Kopi Jantan (herbal)','Kopi Misai':'Misai Kucing herbal coffee','Ali Cafe':'Ali Cafe coffee','CNI Ginseng':'CNI ginseng coffee','CNI Tongkat Ali':'CNI Tongkat Ali coffee','Xtra Joss Besar':'Xtra Joss energy drink',
+ 'Coke / Sprite / Pepsi / 7-Up':'Coke / Sprite / Pepsi / 7-Up','100 Plus':'100 Plus','F&N Ice Lemon Tea':'F&N ice lemon tea','Soya Bean':'Soy milk','Drinking Water Small':'Drinking water (small)','Drinking Water Big':'Drinking water (large)','Mineral Water Small':'Mineral water (small)','Mineral Water Big':'Mineral water (large)',
+ 'ABC Ais Campur':'ABC shaved ice','ABC Ais Campur Special':'ABC special','Air Kelapa':'Coconut water','Lychee':'Lychee ice','Orange':'Orange juice','Apple':'Apple juice','Watermelon':'Watermelon juice','Pineapple':'Pineapple juice','Star Fruit':'Star fruit juice','2 Mixed Fruit':'Any 2 fruits mix','Watermelon Lychee':'Watermelon lychee','Apple Lychee':'Apple lychee','Apple Asam Boi':'Apple sour plum',
+ 'Carrot O':'Carrot juice','Carrot Milk':'Carrot milk','Cucumber':'Cucumber juice','Tomato':'Tomato juice'};
+function modEN(s){let out=[],t=' '+s+' ';for(const [m,e] of PH)if(t.includes(' '+m+' ')||t.includes(' '+m+')')){out.push(e);t=t.replace(m,' ')}
+ t.trim().split(/\s+/).forEach(w=>{if(w&&WD[w])out.push(WD[w]);else if(w&&!/^\(|\)$/.test(w)&&!WD[w]&&!/Roti|Nasi|Lemak|Masak|Seketul/.test(w))out.push(w.toLowerCase())});return out.join(', ')}
+function enName(it){
+ if(it.drink)return DEN[it.ms]||it.ms;
+ if(/^Maggi/.test(it.gt))return /^(Sup|Asam|Perisa|Indo)/.test(it.ms)?EO[it.ms]:'Fried Maggi · '+modEN(it.ms);
+ if(it.cid==='korea'&&/Buldak/.test(it.gt)){const m=it.ms.match(/^(.*) · ([AB])$/);return `Buldak ${m[1]} · set ${m[2]}`}
+ if(EO[it.ms]&&!GEN[it.gt])return EO[it.ms];if(EO[it.ms]&&/Telur 蛋类|Add On/.test(it.gt))return EO[it.ms];if(it.ms==='Tandoori Ayam')return EO[it.ms];
+ if(it.cid==='nl')return 'Nasi Lemak · '+modEN(it.ms.replace('Nasi Lemak ',''));
+ const g=GEN[it.gt];if(g){const m=modEN(it.ms);return m?g+' · '+m:g}
+ return EO[it.ms]||it.ms}
+
+// ===== 卡片上的完整中文名 =====
+const GZ={'Roti Canai 印度煎饼':'煎饼','Roti Sarang Burung 鸟巢煎饼':'鸟巢煎饼','Murtabak 夹馅大煎饼':'夹馅煎饼','Naan 印度烤馕':'烤馕','Capati 全麦薄饼':'全麦薄饼','Tosai 多萨脆饼':'多萨脆饼','Uthappam 厚米饼':'厚米饼','Appom Special 碗形米饼':'碗形米饼',
+'Nasi Goreng 炒饭':'炒饭','Mee / Bihun / Kuey Teow 炒面 / 米粉 / 粿条':'炒面','Nasi Goreng 马来炒饭':'炒饭','冬阴功汤 面 / 米粉 / 粿条':'冬阴功汤面','炒 面 / 米粉 / 美极 / 粿条':'炒面'};
+const GP={'Add On 加料':'加','Ayam / Daging 鸡 / 牛肉':'鸡/牛肉 · ','Udang / Sotong 虾 / 鱿鱼':'虾/鱿鱼 · ','Telur 蛋类':''};
+function full(gt,z){if(GP[gt]!==undefined)return GP[gt]+z;const sf=GZ[gt];if(!sf||/烤鸡|面 \+/.test(z))return z;
+ let b=z.replace(/^加/,'');if(b.slice(-2)===sf.slice(-2))return b;if(b.endsWith('炒'))b=b.slice(0,-1);return b+sf}
+const SPK='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const HOT=/sambal|pedas|cili|tom ?yam|buldak|spicy|paprik|kerabu|belacan|laksa|rendang|thai/i;
+const NUM=['','satu','dua','tiga','empat','lima','enam','tujuh','lapan','sembilan','sepuluh'];
+const SIZEMS=['Kecil','Besar','Ais Cup','Jumbo'];
+
+// ===== 菜品表 =====
+const ITEMS=[],CATS=[];
+MENU.forEach(c=>{CATS.push(c);c.g.forEach(([gt,items])=>{const [p,v]=PFX[gt]||[''];items.forEach(i=>{
+ const n=(i[4]||(p?(p.includes('{v}')||!i[0].startsWith(p.split(' ')[0])?p+' '+i[0]:i[0]):i[0])).replace(/ · [AB]$/,'');
+ const it={cid:c.id,sec:c.ms,gt:gt||'',zh:full(gt||'',i[1]),ms:i[0],n,v:p.includes('{v}')?v:null,p:i[2],rec:!!i[3]};
+ it.hot=HOT.test(i[0]+' '+n+' '+(gt||''))||/辣/.test(i[1]);it.en=enName(it);ITEMS.push(it)})})});
+DRINK.forEach(c=>{CATS.push(c);c.rows.forEach(r=>{const parts=r[0].split(' / '),zp=r[1].split(' / ');
+ const sizes=[2,3,4,5].map((k,j)=>r[k]===''?null:{j,p:r[k]}).filter(Boolean);
+ const it={cid:c.id,sec:c.ms,gt:'',zh:r[1],ms:r[0],n:parts.length>1?'{v}':r[0],v:parts.length>1?parts:null,vz:zp.length===parts.length&&parts.length>1?zp:null,
+  sz:1,sizes,p:sizes[0].p,from:sizes.length>1,hot:false,drink:true,isHot:c.id!=='juice'&&(r[2]!==''||r[3]!=='')};
+ it.en=enName(it);it.ve=it.v&&it.en.split(' / ').length===it.v.length?it.en.split(' / '):null;ITEMS.push(it)})});
+const num=p=>typeof p==='number'?p:(parseFloat(p)||null);
+const key=it=>it.cid+'|'+it.ms+'|'+it.gt;
+const byKey={};ITEMS.forEach(it=>byKey[key(it)]=it);
+
+// ===== 状态 =====
+let lang='zh';try{lang=localStorage.getItem('fbLang')||''}catch(_){}
+if(!T[lang])lang=/^zh/i.test(navigator.language)?'zh':/^(ms|id)/i.test(navigator.language)?'ms':'en';
+let cat='all',F={fav:false,mild:false,sort:0},favs=[];
+let order=[],opt={manis:true,pedas:false,takpedas:false,where:'sini',meja:''};
+try{const o=JSON.parse(localStorage.getItem('fbOrder3')||'null');if(o){order=(o.order||[]).filter(l=>byKey[l.ik]);opt=Object.assign(opt,o.opt||{});favs=o.favs||[]}}catch(_){}
+const save=()=>{try{localStorage.setItem('fbOrder3',JSON.stringify({order,opt,favs}));localStorage.setItem('fbLang',lang)}catch(_){}};
+const t=k=>T[lang][k];
+
+// ===== 名字 =====
+const dispName=it=>lang==='zh'?it.zh:lang==='en'?it.en:it.n.replace('{v}',it.v?it.v.join(' / '):'');
+const msName=it=>it.n.replace('{v}',it.v?it.v.join(' / '):'');
+function lname(l){const it=byKey[l.ik];let n=it.n.replace('{v}',it.v?it.v[l.vi]:'');if(it.sz){const s=it.sizes[l.si];if(it.isHot&&l.ais&&s.j<2)n+=' Ais';n+=' '+SIZEMS[s.j]}return n.replace(/\s+/g,' ').trim()}
+function lloc(l){const it=byKey[l.ik];if(lang==='ms')return it.sec;
+ let z=lang==='zh'?(it.vz?it.vz[l.vi]:it.zh):(it.ve?it.ve[l.vi]:it.en);
+ if(it.v&&!it.vz&&it.n.startsWith('{v}'))z+=' ('+(t('var')[it.v[l.vi]]||it.v[l.vi])+')';
+ if(it.sz){z+=' · '+t('size')[it.sizes[l.si].j];if(it.isHot&&l.ais&&it.sizes[l.si].j<2)z+=' · '+t('icew')}return z}
+const lprice=l=>{const it=byKey[l.ik];return num(it.sz?it.sizes[l.si].p:it.p)};
+
+// ===== 朗读 / 提示 =====
+function say(s){
+ if(!('speechSynthesis' in window)){toast(t('nospeech'));return}
+ try{const vs=speechSynthesis.getVoices(),v=vs.find(x=>/^ms/i.test(x.lang))||vs.find(x=>/^id/i.test(x.lang));
+  const u=new SpeechSynthesisUtterance(s);if(v){u.voice=v;u.lang=v.lang}else u.lang='ms-MY';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast(t('nospeech'))}
+}
+try{speechSynthesis.getVoices()}catch(_){}
+let tt;function toast(s){const el=$('#toast');el.textContent=s;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,1600)}
+
+// ===== 插画：进入屏幕才画 =====
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target;el.innerHTML=svgOf(byKey[el.dataset.art]);io.unobserve(el)}}),{rootMargin:'400px'}):null;
+function paint(root){root.querySelectorAll('[data-art]:empty').forEach(el=>io?io.observe(el):el.innerHTML=svgOf(byKey[el.dataset.art]))}
+
+// ===== 静态文字 =====
+function drawStatic(){
+ document.documentElement.lang=lang==='zh'?'zh-CN':lang;document.title=t('title');
+ $('#h1').textContent=t('title');$('#intro').textContent=t('intro');$('#q').placeholder=t('search');$('#none').textContent=t('empty');
+ $('#langs').innerHTML=[['zh','中文'],['en','English'],['ms','Bahasa Melayu']].map(([k,s])=>`<button type="button" data-l="${k}" aria-pressed="${lang===k}">${s}</button>`).join('');
+ $('#tips').innerHTML=`<div class="box"><h3>${t('tipsT')}</h3><ul>${t('tips').map(x=>`<li>${x}</li>`).join('')}</ul></div>`+(t('cheat').length?`<div class="box"><h3>${t('cheatT')}</h3><ul>${t('cheat').map(([m,z])=>`<li><span class="m">${m}</span> — ${z}</li>`).join('')}</ul></div>`:'');
+ $('#foot').textContent=t('foot');
+ $('#myT').textContent=t('my');$('#barL').textContent=t('my');
+ $('#lManis').textContent=t('manis');$('#lPedas').textContent=t('pedas');$('#lTak').textContent=t('tak');$('#lSini').textContent=t('sini');$('#lBungkus').textContent=t('bungkus');$('#lMeja').textContent=t('meja');$('#meja').placeholder=t('optional');
+ $('#showCard').textContent=t('show');$('#clear').textContent=t('clear');$('#undo').textContent=t('undo');$('#speakTxt').textContent=t('speak');$('#copy').textContent=t('copy');$('#tapline').textContent=t('tapline');
+ $('#strip').innerHTML=[['nl','Nasi Lemak Ayam Goreng'],['roti','Telur'],['mamak','Biasa'],['toast','Roti Bakar'],['mm','Seafood'],['korea','Cheese · B'],['lauk','Kangkung Belacan'],['teh','Teh Tarik / Kopi'],['juice','ABC Ais Campur'],['india','Masala']]
+  .map(([c,m])=>{const it=ITEMS.find(i=>i.cid===c&&i.ms===m);return it?`<span class="si">${svgOf(it)}</span>`:''}).join('');
+}
+$('#langs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;save();drawStatic();drawChips();draw();drawOrder()});
+
+// ===== 筛选 =====
+const catName=c=>lang==='ms'?c.ms:CN[c.id][lang];
+function drawChips(){
+ $('#cats').innerHTML=`<button type="button" data-c="all" aria-pressed="${cat==='all'}">${t('all')}</button>`+CATS.map(c=>`<button type="button" data-c="${c.id}" aria-pressed="${cat===c.id}">${catName(c)}</button>`).join('');
+ $('#flt').innerHTML=[['fav',t('fav')+(favs.length?' '+favs.length:'')],['mild',t('mild')],['up',t('up')],['down',t('down')]]
+  .map(([k,s])=>`<button type="button" data-f="${k}" aria-pressed="${k==='up'?F.sort===1:k==='down'?F.sort===-1:!!F[k]}">${s}</button>`).join('');
+}
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;drawChips();draw();window.scrollTo({top:$('#out').offsetTop-170,behavior:'smooth'})});
+$('#flt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.f;
+ if(k==='up'||k==='down'){const v=k==='up'?1:-1;F.sort=F.sort===v?0:v}else F[k]=!F[k];drawChips();draw()});
+$('#q').addEventListener('input',draw);
+
+// ===== 卡片 =====
+function ok(it,q){if(F.fav&&!favs.includes(key(it)))return false;if(F.mild&&it.hot)return false;
+ return !q||[it.zh,it.en,it.ms,it.n,it.gt,it.sec].join(' ').toLowerCase().includes(q)}
+const cnt=it=>order.filter(o=>o.ik===key(it)).reduce((a,o)=>a+o.q,0);
+const hText=c=>lang==='zh'?c.note:lang==='en'?CNOTE[c.id]:'';
+const gText=g=>{const ms=g.split(/ (?=[一-鿿])/)[0];const zh=g.slice(ms.length).trim();return lang==='zh'?g:lang==='en'?(GHEAD[g]||ms)+(GHEAD[g]&&/[A-Za-z]/.test(ms)&&GHEAD[g]!==ms?' · '+ms:''):(/[A-Za-z]/.test(ms)?ms:(GHEAD[g]||g))};
+function cardHTML(it){const x=key(it),c=cnt(it),fv=favs.includes(x),dn=dispName(it),mn=msName(it);
+ return `<div class="cd"><div class="ph"><div class="art" data-art="${x}"></div><div class="badge">${it.rec?`<span>${t('rec')}</span>`:''}${it.hot?`<span class="hot">${t('hot')}</span>`:''}</div>
+ <button class="fav" type="button" data-fav="${x}" aria-pressed="${fv}" aria-label="${t('fav')}">${fv?'★':'☆'}</button></div>
+ <div class="bd"><span class="zh">${dn}</span><button class="ms" type="button" data-say="${x}" aria-label="${mn}">${lang==='ms'?'':mn+' '}${SPK}</button>
+ <div class="pr"><b>${num(it.p)===null?it.p:'RM '+f(it.p)}${it.from?` <small>${t('from')}</small>`:''}</b><button class="add${c?' on':''}" type="button" data-a="${x}" aria-label="${t('add')}">${c?t('ordered')+' '+c:'＋'}</button></div></div></div>`}
+function draw(){
+ const q=$('#q').value.trim().toLowerCase();let n=0;
+ const h=CATS.filter(c=>cat==='all'||cat===c.id).map(c=>{
+  const its=ITEMS.filter(it=>it.cid===c.id&&ok(it,q));n+=its.length;if(!its.length)return'';
+  let body;if(F.sort)body=`<div class="grid">${its.slice().sort((a,b)=>{const x=num(a.p),y=num(b.p);if(x===null)return 1;if(y===null)return -1;return (x-y)*F.sort}).map(cardHTML).join('')}</div>`;
+  else{const gs=[...new Set(its.map(i=>i.gt))];body=gs.map(g=>(g?`<div class="sub">${gText(g)}</div>`:'')+`<div class="grid">${its.filter(i=>i.gt===g).map(cardHTML).join('')}</div>`).join('')}
+  const nt=hText(c);
+  return `<section class="cat" id="c-${c.id}"><h2>${catName(c)}${lang!=='ms'?`<small>${c.ms}</small>`:''}</h2>${nt?`<p class="note">${nt}</p>`:''}${body}</section>`}).join('');
+ $('#out').innerHTML=h;$('#none').hidden=n>0;paint($('#out'));
+}
+$('#out').addEventListener('click',e=>{
+ let b=e.target.closest('[data-a]');if(b){const it=byKey[b.dataset.a];add(it);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');const c=cnt(it);b.textContent=t('ordered')+' '+c;b.classList.add('on');return}
+ b=e.target.closest('[data-say]');if(b){const it=byKey[b.dataset.say];say(it.v?it.v.map(v=>it.n.replace('{v}',v)).join(', '):msName(it));return}
+ b=e.target.closest('[data-fav]');if(b){const k=b.dataset.fav;favs=favs.includes(k)?favs.filter(x=>x!==k):[...favs,k];save();drawChips();const on=favs.includes(k);b.setAttribute('aria-pressed',on);b.textContent=on?'★':'☆';if(F.fav)draw()}
+});
+
+// ===== 点单 =====
+const lk=l=>JSON.stringify([l.ik,l.vi,l.si,!!l.ais]);
+function add(it){const l={ik:key(it),vi:0,si:0,ais:false,q:1};const ex=order.find(o=>lk(o)===lk(l));if(ex)ex.q++;else order.push(l);save();drawOrder();toast(t('added')+lname(l));
+ const bar=$('#barOpen');bar.classList.remove('bump');void bar.offsetWidth;bar.classList.add('bump')}
+function total(){let s=0,u=false;order.forEach(l=>{const p=lprice(l);if(p===null)u=true;else s+=p*l.q});return{s,u}}
+const money=(s,u)=>'RM '+f(s)+(u?' + '+t('market'):'');
+function drawOrder(){
+ const n=order.reduce((a,l)=>a+l.q,0),{s,u}=total();
+ $('#bar').hidden=!n;$('#barN').textContent=n;$('#barT').textContent=money(s,u);
+ $('#lines').innerHTML=order.length?order.map((l,i)=>{const it=byKey[l.ik];return `<div class="ln"><div class="th">${svgOf(it)}</div><div>
+  <div class="lt"><b>${lname(l)}</b><span>${lloc(l)}</span></div><div class="lc">
+   ${it.v?`<div class="seg">${it.v.map((v,j)=>`<button type="button" data-v="${i}" data-j="${j}" aria-pressed="${j===l.vi}">${lang==='zh'&&it.vz?it.vz[j]:lang==='en'&&it.ve?it.ve[j]:(t('var')[v]||v)}</button>`).join('')}</div>`:''}
+   ${it.sz&&it.sizes.length>1?`<div class="seg">${it.sizes.map((z,j)=>`<button type="button" data-s="${i}" data-j="${j}" aria-pressed="${j===l.si}">${t('size')[z.j]} ${f(z.p)}</button>`).join('')}</div>`:''}
+   ${it.sz&&it.isHot&&it.sizes[l.si].j<2?`<div class="seg"><button type="button" data-ais="${i}" data-j="0" aria-pressed="${!l.ais}">${t('hotw')}</button><button type="button" data-ais="${i}" data-j="1" aria-pressed="${!!l.ais}">${t('icew')}</button></div>`:''}
+   <div class="qty"><button type="button" data-m="${i}" aria-label="-">−</button><b>${l.q}</b><button type="button" data-p="${i}" aria-label="+">＋</button><span class="lp">${lprice(l)===null?t('market'):'RM '+f(lprice(l)*l.q)}</span></div>
+  </div></div></div>`}).join(''):`<p class="empty">${t('none')}</p>`;
+ $('#optManis').checked=opt.manis;$('#optPedas').checked=opt.pedas;$('#optTak').checked=opt.takpedas;$('#meja').value=opt.meja;
+ document.querySelectorAll('[name=where]').forEach(r=>r.checked=r.value===opt.where);
+ $('#sum2').textContent=`${t('total')} ${money(s,u)}`;
+}
+function merge(){const m=[];order.forEach(l=>{const ex=m.find(o=>lk(o)===lk(l));if(ex)ex.q+=l.q;else m.push(l)});order=m}
+$('#lines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;let l;
+ if(d.p)order[+d.p].q++;else if(d.m){l=order[+d.m];if(--l.q<=0)order.splice(+d.m,1)}
+ else if(d.v)order[+d.v].vi=+d.j;else if(d.s)order[+d.s].si=+d.j;else if(d.ais)order[+d.ais].ais=d.j==='1';else return;
+ merge();save();drawOrder();draw()});
+$('#opts').addEventListener('change',()=>{opt.manis=$('#optManis').checked;opt.pedas=$('#optPedas').checked;opt.takpedas=$('#optTak').checked;
+ opt.where=(document.querySelector('[name=where]:checked')||{}).value||'sini';opt.meja=$('#meja').value.replace(/[^0-9A-Za-z]/g,'').slice(0,4);save()});
+$('#meja').addEventListener('input',()=>$('#opts').dispatchEvent(new Event('change')));
+$('#barOpen').addEventListener('click',()=>{drawOrder();$('#sheet').hidden=false;$('#closeSheet').focus()});
+$('#closeSheet').addEventListener('click',()=>$('#sheet').hidden=true);
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('#sheet').hidden=true});
+let last=null;
+$('#clear').addEventListener('click',()=>{last=order;order=[];save();drawOrder();draw();$('#undo').hidden=false});
+$('#undo').addEventListener('click',()=>{if(last){order=last;last=null;save();drawOrder();draw()}$('#undo').hidden=true});
+
+// ===== 给服务员看（始终马来文） =====
+function sentence(){
+ let s='Hai, saya nak order '+order.map(l=>(NUM[l.q]||l.q)+' '+lname(l)).join(', ')+'.';
+ if(opt.manis&&order.some(l=>byKey[l.ik].sz))s+=' Air kurang manis.';if(opt.takpedas)s+=' Tak nak pedas.';else if(opt.pedas)s+=' Kurang pedas.';
+ s+=opt.where==='bungkus'?' Semua bungkus.':' Makan sini.';if(opt.meja)s+=' Meja nombor '+opt.meja+'.';return s+' Terima kasih!'}
+$('#showCard').addEventListener('click',()=>{if(!order.length)return;
+ $('#cardLines').innerHTML=order.map((l,i)=>`<button type="button" class="cl" data-cl="${i}" style="animation-delay:${i*60}ms"><span class="cq">${l.q}×</span><span><b>${lname(l)}</b><small>${lloc(l)}${lang==='ms'?'':' · '+byKey[l.ik].sec}</small></span><span class="th">${svgOf(byKey[l.ik])}</span></button>`).join('');
+ const ex=[];if(opt.manis&&order.some(l=>byKey[l.ik].sz))ex.push('Air kurang manis');if(opt.takpedas)ex.push('Tak nak pedas');else if(opt.pedas)ex.push('Kurang pedas');
+ ex.push(opt.where==='bungkus'?'Semua bungkus':'Makan sini');if(opt.meja)ex.push('Meja '+opt.meja);
+ const {s,u}=total();$('#cardEx').textContent=ex.join(' · ');$('#cardTot').textContent=`Jumlah ${money(s,u).replace(t('market'),'harga semasa')}`;$('#cardSay').textContent=sentence();
+ $('#card').hidden=false;$('#sheet').hidden=true;$('#speakAll').focus()});
+$('#cardClose').addEventListener('click',()=>{$('#card').hidden=true;$('#sheet').hidden=false});
+$('#speakAll').addEventListener('click',()=>say(sentence()));
+$('#cardLines').addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(b){const l=order[+b.dataset.cl];say((NUM[l.q]||l.q)+' '+lname(l))}});
+$('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(sentence());toast(t('copied'))}catch(_){toast(t('copyfail'))}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#card').hidden){$('#card').hidden=true;$('#sheet').hidden=false}else $('#sheet').hidden=true});
+
+document.body.insertAdjacentHTML('afterbegin',DEFS);
+drawStatic();drawChips();draw();drawOrder();
+
+}
+</script>
+</body>
+</html>
