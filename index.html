@@ -393,6 +393,10 @@ function visKey(it){const K=(it.ms+' '+it.n+' '+it.gt).toLowerCase(),c=it.cid,g=
  if(c==='kopi')return /water/.test(m)?'mineral-water':/coke|100|f&n|xtra/.test(m)?'soft-drink':/soya/.test(m)?'soya-bean':/bru/.test(m)?'kopi':'kopi-special';
  if(c==='juice')return /abc/.test(m)?'abc':/kelapa/.test(m)?'air-kelapa':/^lychee/.test(m)?'lychee-drink':/watermelon/.test(m)?'juice-watermelon':/^apple/.test(m)?'juice-apple':/orange/.test(m)?'juice-orange':/pineapple/.test(m)?'juice-pineapple':/star/.test(m)?'juice-starfruit':/carrot milk/.test(m)?'carrot-milk':/carrot/.test(m)?'juice-carrot':/cucumber/.test(m)?'juice-cucumber':/tomato/.test(m)?'juice-tomato':'juice-mix';
  return 'nasi-goreng'}
+
+// ===== 每道菜自己的照片（img/i/），没有时先用同类照片 =====
+const islug=it=>{let h=0;for(const ch of it.gt)h=(h*31+ch.charCodeAt(0))>>>0;return (it.cid+'-'+it.ms).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+(h%1296).toString(36)};
+const OWN=new Set([]);
 const PHOTOS=new Set(['abc','buldak-carbonara','buldak-cheese','half-boiled-eggs','kangkung-belacan','maggi-goreng','mee-goreng-mamak','milo-ais','murtabak','nasi-goreng-kampung','nasi-goreng-mamak','nasi-goreng-pattaya','nasi-lemak','nasi-lemak-ayam-goreng','nasi-lemak-rendang','rojak','roti-bakar','roti-canai','roti-telur','teh-ais','teh-tarik','tomyam-noodle','tosai']);
 
 // ===== 卡片上的完整中文名 =====
@@ -463,8 +467,8 @@ const PLUS='<svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 5v14M5 
 const MINUS='<svg width="14" height="14" viewBox="0 0 24 24"><path d="M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
 
 // ===== 菜品照片（AI 生成）或占位 =====
-const photo=it=>{const k=visKey(it);return PHOTOS.has(k)?`<img src="img/${k}.jpg" alt="" loading="lazy" decoding="async">`:`<div class="ph0"><span>${(it.ms.split(' / ')[0]).replace(/\s*\(.*\)/,'')}</span></div>`};
-const hasPhoto=it=>PHOTOS.has(visKey(it));
+const photo=it=>{const o=islug(it);if(OWN.has(o))return `<img src="img/i/${o}.jpg" alt="" loading="lazy" decoding="async">`;const k=visKey(it);return PHOTOS.has(k)?`<img src="img/${k}.jpg" alt="" loading="lazy" decoding="async">`:`<div class="ph0"><span>${(it.ms.split(' / ')[0]).replace(/\s*\(.*\)/,'')}</span></div>`};
+const hasPhoto=it=>OWN.has(islug(it))||PHOTOS.has(visKey(it));
 
 // ===== 静态文字 =====
 const LN={zh:'中',en:'EN',ms:'BM'};
