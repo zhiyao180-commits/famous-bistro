@@ -116,10 +116,37 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(prefers-reduced-motion:no-preference){
 .add.pop{animation:pop .35s ease}@keyframes pop{40%{transform:scale(1.18)}}
 #barOpen.bump{animation:bump .4s ease}@keyframes bump{30%{transform:translateY(-6px)}}
-.cd{animation:rise .35s ease both}@keyframes rise{from{opacity:0;transform:translateY(8px)}}
-#sheet .pane{animation:up .28s ease}@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+
 .cl{animation:rise .3s ease both}
 .art svg{animation:fade .4s ease}@keyframes fade{from{opacity:0}}}
+
+:root{--spring:cubic-bezier(.34,1.56,.64,1);--smooth:cubic-bezier(.22,1,.36,1)}
+.tools{transition:background .3s,box-shadow .3s,backdrop-filter .3s}
+body.scrolled .tools{background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(18px);backdrop-filter:saturate(1.8) blur(18px);box-shadow:0 6px 24px #0000001a;border-bottom-color:transparent}
+#cats{position:relative}#cats .ind{position:absolute;left:0;top:0;height:100%;border-radius:99px;background:var(--red);transition:transform .5s var(--spring),width .5s var(--spring);z-index:0}
+#cats button{position:relative;z-index:1;transition:color .3s}#cats button[aria-pressed=true]{background:transparent;color:#fff}
+.chips button{transition:background .3s,color .3s,transform .25s var(--spring)}.chips button:active{transform:scale(.92)}
+.cd{opacity:1;transform:none;transition:transform .35s var(--spring),box-shadow .3s}
+.cd.seen:not(.in){opacity:0;transform:translateY(18px) scale(.97)}
+.cd.in{transition:opacity .55s var(--smooth) var(--d,0ms),transform .65s var(--spring) var(--d,0ms),box-shadow .3s}
+.cd:active{transform:scale(.97)}
+.add{transition:background .3s,color .3s,transform .3s var(--spring),min-width .4s var(--spring)}.add:active{transform:scale(.88)}
+.add.on{min-width:76px}
+.fav{transition:transform .3s var(--spring),background .3s;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.fav.pop{animation:fpop .5s var(--spring)}@keyframes fpop{40%{transform:scale(1.35) rotate(-12deg)}}
+.flyer{position:fixed;z-index:60;overflow:hidden;pointer-events:none;box-shadow:0 10px 30px #0004}.flyer svg{width:100%;height:100%;display:block}
+#barOpen{-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);background:color-mix(in srgb,#7a1426 88%,transparent);transition:transform .3s var(--spring)}#barOpen:active{transform:scale(.97)}
+#barN{display:inline-block}
+.ov{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);background:#0006}
+.pane{will-change:transform;box-shadow:0 -10px 40px #0003}
+.hd{cursor:grab;touch-action:none}.hd::before{content:"";position:absolute;left:50%;top:-8px;width:40px;height:5px;margin-left:-20px;border-radius:9px;background:var(--line)}
+.seg button{transition:background .25s,color .25s,transform .25s var(--spring)}.seg button:active{transform:scale(.92)}
+.qty button{transition:transform .25s var(--spring)}.qty button:active{transform:scale(.85)}
+.ln{animation:rise .4s var(--smooth) both}
+#toast{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:#2a1416d9;border-radius:99px;padding:10px 18px;animation:tin .45s var(--spring)}@keyframes tin{from{transform:translate(-50%,24px) scale(.9);opacity:0}}
+.cl{display:flex}
+.btn{transition:transform .25s var(--spring),background .3s}.btn:active{transform:scale(.95)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.cd.seen:not(.in){opacity:1;transform:none}}
 [hidden]{display:none!important}
 
 </style>
@@ -167,8 +194,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
  <div id="cardLines"></div>
  <p id="cardEx"></p><p id="cardTot"></p>
  <p id="cardSay"></p>
- <div class="acts"><button class="btn solid" type="button" id="speakAll"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" style="vertical-align:-4px"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg> <span id="speakTxt"></span></button><button class="btn" type="button" id="copy"></button></div>
- <p id="tapline" style="color:#7d6560;font-size:13px;margin-top:14px"></p>
+ <div class="acts"><button class="btn solid" type="button" id="copy"></button></div>
+ 
 </div>
 <div id="toast" hidden role="status"></div>
 
@@ -487,7 +514,7 @@ const DEFS=`<svg width="0" height="0" style="position:absolute" aria-hidden="tru
 
 // ===== 三种语言 =====
 const T={
-zh:{title:'Famous Nasi Kandar 菜单',intro:'24 小时营业。挑好菜点 ＋，最后把点单给服务员看，或让手机用马来语读出来。',search:'搜菜名，如：炒饭 / goreng / 奶茶',all:'全部',fav:'★ 我的收藏',mild:'不辣',up:'价格 低→高',down:'价格 高→低',empty:'没有符合条件的菜，换个筛选试试。',
+zh:{title:'Famous Nasi Kandar 菜单',intro:'24 小时营业。挑好菜点 ＋，最后把点单出示给服务员就行。',search:'搜菜名，如：炒饭 / goreng / 奶茶',all:'全部',fav:'★ 我的收藏',mild:'不辣',up:'价格 低→高',down:'价格 高→低',empty:'没有符合条件的菜，换个筛选试试。',
  rec:'招牌',hot:'辣',from:'起',ordered:'已点',add:'加入点单',my:'我的点单',none:'还没点菜，在菜单里点 ＋ 加进来。',manis:'饮料少糖',pedas:'少辣',tak:'完全不要辣',sini:'堂食',bungkus:'打包',meja:'桌号',optional:'可不填',
  total:'合计',tax:'含税约',market:'时价',show:'出示给服务员',clear:'清空',undo:'撤销清空',speak:'朗读给服务员听',copy:'复制文字',copied:'已复制',copyfail:'复制失败，可以长按文字复制',
  tapline:'点任意一行可单独朗读那道菜。手机没有马来语语音时会用印尼语读，发音几乎一样。',added:'已加入：',nospeech:'这个浏览器不能朗读，直接把屏幕给服务员看',
@@ -495,7 +522,7 @@ zh:{title:'Famous Nasi Kandar 菜单',intro:'24 小时营业。挑好菜点 ＋�
  tipsT:'自己搭一顿',tips:['一顿饭 = 一份主食 + 一杯饮料，想均衡再加一份青菜或一个蛋。','早上常见：印度煎饼、烤面包配半熟蛋、多萨脆饼、原味椰浆饭。','想清淡：汤类、蒸米糕、全麦薄饼，饮料选温开水。','点 ☆ 收藏喜欢的菜，下次在“我的收藏”里找。'],
  cheatT:'点餐小抄（马来语）',cheat:[['Kurang manis','少糖'],['Tak nak pedas','不要辣'],['Bungkus','打包'],['Makan sini','堂食'],['Ais','加冰'],['Panas','热的']],
  foot:'图片是按菜名画的示意插画，实际出餐以店里为准。价格为菜单价（RM），以店内结账为准。'},
-en:{title:'Famous Nasi Kandar Menu',intro:'Open 24 hours. Tap ＋ to add dishes, then show your order to the waiter — or let your phone read it out in Malay.',search:'Search, e.g. fried rice / goreng / tea',all:'All',fav:'★ Favourites',mild:'Not spicy',up:'Price low→high',down:'Price high→low',empty:'Nothing matches. Try another filter.',
+en:{title:'Famous Nasi Kandar Menu',intro:'Open 24 hours. Tap ＋ to add dishes, then show your order to the waiter.',search:'Search, e.g. fried rice / goreng / tea',all:'All',fav:'★ Favourites',mild:'Not spicy',up:'Price low→high',down:'Price high→low',empty:'Nothing matches. Try another filter.',
  rec:'Signature',hot:'Spicy',from:'from',ordered:'Added',add:'Add to order',my:'My order',none:'Nothing yet — tap ＋ on a dish to add it.',manis:'Less sugar in drinks',pedas:'Less spicy',tak:'Not spicy at all',sini:'Dine in',bungkus:'Take away',meja:'Table',optional:'optional',
  total:'Total',tax:'incl. tax ≈',market:'market price',show:'Show to waiter',clear:'Clear',undo:'Undo',speak:'Read it out',copy:'Copy text',copied:'Copied',copyfail:'Copy failed — press and hold the text to copy',
  tapline:'Tap any line to hear just that dish. If your phone has no Malay voice it uses Indonesian, which sounds almost the same.',added:'Added: ',nospeech:'This browser can’t read aloud — just show the screen to the waiter',
@@ -621,11 +648,11 @@ function drawStatic(){
  $('#foot').textContent=t('foot');
  $('#myT').textContent=t('my');$('#barL').textContent=t('my');
  $('#lManis').textContent=t('manis');$('#lPedas').textContent=t('pedas');$('#lTak').textContent=t('tak');$('#lSini').textContent=t('sini');$('#lBungkus').textContent=t('bungkus');$('#lMeja').textContent=t('meja');$('#meja').placeholder=t('optional');
- $('#showCard').textContent=t('show');$('#clear').textContent=t('clear');$('#undo').textContent=t('undo');$('#speakTxt').textContent=t('speak');$('#copy').textContent=t('copy');$('#tapline').textContent=t('tapline');
+ $('#showCard').textContent=t('show');$('#clear').textContent=t('clear');$('#undo').textContent=t('undo');$('#copy').textContent=t('copy');
  $('#strip').innerHTML=[['nl','Nasi Lemak Ayam Goreng'],['roti','Telur'],['mamak','Biasa'],['toast','Roti Bakar'],['mm','Seafood'],['korea','Cheese · B'],['lauk','Kangkung Belacan'],['teh','Teh Tarik / Kopi'],['juice','ABC Ais Campur'],['india','Masala']]
   .map(([c,m])=>{const it=ITEMS.find(i=>i.cid===c&&i.ms===m);return it?`<span class="si">${svgOf(it)}</span>`:''}).join('');
 }
-$('#langs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;save();drawStatic();drawChips();draw();drawOrder()});
+$('#langs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;save();swap(()=>{drawStatic();drawChips();draw();drawOrder()})});
 
 // ===== 筛选 =====
 const catName=c=>lang==='ms'?c.ms:CN[c.id][lang];
@@ -648,7 +675,7 @@ const gText=g=>{const ms=g.split(/ (?=[一-鿿])/)[0];const zh=g.slice(ms.length
 function cardHTML(it){const x=key(it),c=cnt(it),fv=favs.includes(x),dn=dispName(it),mn=msName(it);
  return `<div class="cd"><div class="ph"><div class="art" data-art="${x}"></div><div class="badge">${it.rec?`<span>${t('rec')}</span>`:''}${it.hot?`<span class="hot">${t('hot')}</span>`:''}</div>
  <button class="fav" type="button" data-fav="${x}" aria-pressed="${fv}" aria-label="${t('fav')}">${fv?'★':'☆'}</button></div>
- <div class="bd"><span class="zh">${dn}</span><button class="ms" type="button" data-say="${x}" aria-label="${mn}">${lang==='ms'?'':mn+' '}${SPK}</button>
+ <div class="bd"><span class="zh">${dn}</span>${lang==='ms'?'':`<span class="ms">${mn}</span>`}
  <div class="pr"><b>${num(it.p)===null?it.p:'RM '+f(it.p)}${it.from?` <small>${t('from')}</small>`:''}</b><button class="add${c?' on':''}" type="button" data-a="${x}" aria-label="${t('add')}">${c?t('ordered')+' '+c:'＋'}</button></div></div></div>`}
 function draw(){
  const q=$('#q').value.trim().toLowerCase();let n=0;
@@ -661,9 +688,8 @@ function draw(){
  $('#out').innerHTML=h;$('#none').hidden=n>0;paint($('#out'));
 }
 $('#out').addEventListener('click',e=>{
- let b=e.target.closest('[data-a]');if(b){const it=byKey[b.dataset.a];add(it);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');const c=cnt(it);b.textContent=t('ordered')+' '+c;b.classList.add('on');return}
- b=e.target.closest('[data-say]');if(b){const it=byKey[b.dataset.say];say(it.v?it.v.map(v=>it.n.replace('{v}',v)).join(', '):msName(it));return}
- b=e.target.closest('[data-fav]');if(b){const k=b.dataset.fav;favs=favs.includes(k)?favs.filter(x=>x!==k):[...favs,k];save();drawChips();const on=favs.includes(k);b.setAttribute('aria-pressed',on);b.textContent=on?'★':'☆';if(F.fav)draw()}
+ let b=e.target.closest('[data-a]');if(b){const it=byKey[b.dataset.a];add(it);fly(b.closest('.cd').querySelector('.art'));b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');const c=cnt(it);b.textContent=t('ordered')+' '+c;b.classList.add('on');return}
+ b=e.target.closest('[data-fav]');if(b){const k=b.dataset.fav;favs=favs.includes(k)?favs.filter(x=>x!==k):[...favs,k];save();drawChips();const on=favs.includes(k);b.setAttribute('aria-pressed',on);b.textContent=on?'★':'☆';b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');if(F.fav)draw()}
 });
 
 // ===== 点单 =====
@@ -674,7 +700,7 @@ function total(){let s=0,u=false;order.forEach(l=>{const p=lprice(l);if(p===null
 const money=(s,u)=>'RM '+f(s)+(u?' + '+t('market'):'');
 function drawOrder(){
  const n=order.reduce((a,l)=>a+l.q,0),{s,u}=total();
- $('#bar').hidden=!n;$('#barN').textContent=n;$('#barT').textContent=money(s,u);
+ const wasHidden=$('#bar').hidden;$('#bar').hidden=!n;if(n&&wasHidden&&!RM)$('#bar').animate([{transform:'translate(-50%,140%)'},{transform:'translate(-50%,0)'}],{duration:560,easing:SPRING});tick($('#barN'),n);roll($('#barT'),s,u);
  $('#lines').innerHTML=order.length?order.map((l,i)=>{const it=byKey[l.ik];return `<div class="ln"><div class="th">${svgOf(it)}</div><div>
   <div class="lt"><b>${lname(l)}</b><span>${lloc(l)}</span></div><div class="lc">
    ${it.v?`<div class="seg">${it.v.map((v,j)=>`<button type="button" data-v="${i}" data-j="${j}" aria-pressed="${j===l.vi}">${lang==='zh'&&it.vz?it.vz[j]:lang==='en'&&it.ve?it.ve[j]:(t('var')[v]||v)}</button>`).join('')}</div>`:''}
@@ -694,9 +720,9 @@ $('#lines').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#opts').addEventListener('change',()=>{opt.manis=$('#optManis').checked;opt.pedas=$('#optPedas').checked;opt.takpedas=$('#optTak').checked;
  opt.where=(document.querySelector('[name=where]:checked')||{}).value||'sini';opt.meja=$('#meja').value.replace(/[^0-9A-Za-z]/g,'').slice(0,4);save()});
 $('#meja').addEventListener('input',()=>$('#opts').dispatchEvent(new Event('change')));
-$('#barOpen').addEventListener('click',()=>{drawOrder();$('#sheet').hidden=false;$('#closeSheet').focus()});
-$('#closeSheet').addEventListener('click',()=>$('#sheet').hidden=true);
-$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('#sheet').hidden=true});
+$('#barOpen').addEventListener('click',openSheet);
+$('#closeSheet').addEventListener('click',closeSheet);
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 let last=null;
 $('#clear').addEventListener('click',()=>{last=order;order=[];save();drawOrder();draw();$('#undo').hidden=false});
 $('#undo').addEventListener('click',()=>{if(last){order=last;last=null;save();drawOrder();draw()}$('#undo').hidden=true});
@@ -707,16 +733,49 @@ function sentence(){
  if(opt.manis&&order.some(l=>byKey[l.ik].sz))s+=' Air kurang manis.';if(opt.takpedas)s+=' Tak nak pedas.';else if(opt.pedas)s+=' Kurang pedas.';
  s+=opt.where==='bungkus'?' Semua bungkus.':' Makan sini.';if(opt.meja)s+=' Meja nombor '+opt.meja+'.';return s+' Terima kasih!'}
 $('#showCard').addEventListener('click',()=>{if(!order.length)return;
- $('#cardLines').innerHTML=order.map((l,i)=>`<button type="button" class="cl" data-cl="${i}" style="animation-delay:${i*60}ms"><span class="cq">${l.q}×</span><span><b>${lname(l)}</b><small>${lloc(l)}${lang==='ms'?'':' · '+byKey[l.ik].sec}</small></span><span class="th">${svgOf(byKey[l.ik])}</span></button>`).join('');
+ $('#cardLines').innerHTML=order.map((l,i)=>`<div class="cl" style="animation-delay:${120+i*70}ms"><span class="cq">${l.q}×</span><span><b>${lname(l)}</b><small>${lloc(l)}${lang==='ms'?'':' · '+byKey[l.ik].sec}</small></span><span class="th">${svgOf(byKey[l.ik])}</span></div>`).join('');
  const ex=[];if(opt.manis&&order.some(l=>byKey[l.ik].sz))ex.push('Air kurang manis');if(opt.takpedas)ex.push('Tak nak pedas');else if(opt.pedas)ex.push('Kurang pedas');
  ex.push(opt.where==='bungkus'?'Semua bungkus':'Makan sini');if(opt.meja)ex.push('Meja '+opt.meja);
  const {s,u}=total();$('#cardEx').textContent=ex.join(' · ');$('#cardTot').textContent=`Jumlah ${money(s,u).replace(t('market'),'harga semasa')}`;$('#cardSay').textContent=sentence();
- $('#card').hidden=false;$('#sheet').hidden=true;$('#speakAll').focus()});
-$('#cardClose').addEventListener('click',()=>{$('#card').hidden=true;$('#sheet').hidden=false});
-$('#speakAll').addEventListener('click',()=>say(sentence()));
-$('#cardLines').addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(b){const l=order[+b.dataset.cl];say((NUM[l.q]||l.q)+' '+lname(l))}});
+ openCard()});
+$('#cardClose').addEventListener('click',()=>{closeCard();openSheet()});
 $('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(sentence());toast(t('copied'))}catch(_){toast(t('copyfail'))}});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#card').hidden){$('#card').hidden=true;$('#sheet').hidden=false}else $('#sheet').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#card').hidden){closeCard();openSheet()}else closeSheet()});
+
+
+// ===== 动效 =====
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SPRING='cubic-bezier(.34,1.56,.64,1)',SMOOTH='cubic-bezier(.22,1,.36,1)';
+function fly(art){if(RM||!art||!art.innerHTML)return;const a=art.getBoundingClientRect(),bar=$('#barOpen').getBoundingClientRect();
+ const g=document.createElement('div');g.className='flyer';g.innerHTML=art.innerHTML;Object.assign(g.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});document.body.appendChild(g);
+ const dx=bar.left+30-a.left-a.width/2,dy=bar.top+bar.height/2-a.top-a.height/2;
+ g.animate([{transform:'translate(0,0) scale(1)',borderRadius:'14px',opacity:1},{transform:`translate(${dx*.45}px,${dy*.35-90}px) scale(.55)`,borderRadius:'40px',opacity:1,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(.12)`,borderRadius:'999px',opacity:.6}],{duration:720,easing:SMOOTH}).onfinish=()=>g.remove()}
+function tick(el,n){if(el.textContent==String(n))return;el.textContent=n;if(RM)return;el.animate([{transform:'translateY(-60%) scale(1.3)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:SPRING})}
+let shown=0,rq;function roll(el,s,u){cancelAnimationFrame(rq);const from=shown,t0=performance.now(),D=RM?0:500;
+ const step=now=>{const k=D?Math.min(1,(now-t0)/D):1,e=1-Math.pow(1-k,3);el.textContent=money(from+(s-from)*e,u);if(k<1)rq=requestAnimationFrame(step);else shown=s};rq=requestAnimationFrame(step)}
+function swap(fn){if(RM){fn();return}const m=$('main');m.animate([{opacity:1,filter:'blur(0)'},{opacity:0,filter:'blur(6px)'}],{duration:160,easing:'ease-in'}).onfinish=()=>{fn();m.animate([{opacity:0,filter:'blur(6px)',transform:'translateY(8px)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:380,easing:SMOOTH})}}
+function openSheet(){drawOrder();const ov=$('#sheet'),p=ov.querySelector('.pane');ov.hidden=false;p.style.transform='';
+ if(!RM){ov.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});p.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:520,easing:SPRING})}$('#closeSheet').focus()}
+function closeSheet(){const ov=$('#sheet');if(ov.hidden)return;const p=ov.querySelector('.pane');if(RM){ov.hidden=true;return}
+ const cur=p.style.transform||'none';p.animate([{transform:cur},{transform:'translateY(105%)'}],{duration:300,easing:'cubic-bezier(.4,0,1,1)'});ov.animate([{opacity:1},{opacity:0}],{duration:300}).onfinish=()=>{ov.hidden=true;p.style.transform=''}}
+function openCard(){const c=$('#card'),b=$('#showCard').getBoundingClientRect();$('#sheet').hidden=true;c.hidden=false;
+ if(!RM){const x=b.left+b.width/2,y=b.top+b.height/2;c.animate([{clipPath:`circle(0px at ${x}px ${y}px)`},{clipPath:`circle(150% at ${x}px ${y}px)`}],{duration:620,easing:SMOOTH})}$('#cardClose').focus()}
+function closeCard(){$('#card').hidden=true}
+// 下拉关闭点单面板
+{const p=$('#sheet .pane'),h=$('#sheet .hd');let y0=null,dy=0;
+ h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;y0=e.clientY;dy=0;p.style.transition='none';h.setPointerCapture(e.pointerId)});
+ h.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.max(0,e.clientY-y0);p.style.transform=`translateY(${dy}px)`});
+ const end=()=>{if(y0===null)return;y0=null;p.style.transition='';if(dy>110)closeSheet();else{p.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:420,easing:SPRING});p.style.transform=''}};
+ h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)}
+// 类别滑块
+function slide(){const box=$('#cats'),on=box.querySelector('[aria-pressed=true]');let ind=box.querySelector('.ind');if(!ind){ind=document.createElement('i');ind.className='ind';box.prepend(ind)}
+ if(on){ind.style.width=on.offsetWidth+'px';ind.style.transform=`translateX(${on.offsetLeft}px)`;if(!RM)on.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}}
+new MutationObserver(slide).observe($('#cats'),{childList:true});
+// 卡片逐个浮现
+const rv='IntersectionObserver' in window&&!RM?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rv.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'}):null;
+new MutationObserver(()=>{let i=0;document.querySelectorAll('#out .cd:not(.seen)').forEach(c=>{c.classList.add('seen');if(rv){c.style.setProperty('--d',(i++%4)*55+'ms');rv.observe(c)}else c.classList.add('in')})}).observe($('#out'),{childList:true});
+// 顶部毛玻璃
+addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>8),{passive:true});
 
 document.body.insertAdjacentHTML('afterbegin',DEFS);
 drawStatic();drawChips();draw();drawOrder();
