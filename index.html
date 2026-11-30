@@ -142,6 +142,16 @@ main{padding:0 0 130px}
 .ph0{position:absolute;inset:0;display:grid;place-items:end center;padding-bottom:10px!important;background:radial-gradient(circle at 50% 40%,light-dark(#fbf8f3,#2a1c20),light-dark(#eee6dc,#1d1316));padding:8px}
 .ph0 span{font:700 11px/1.25 Cinzel,serif;color:light-dark(#b39c8a,#7d6860);text-align:center;letter-spacing:.04em}
 .big .ph0 span{font-size:22px}.big .note{background:#0006;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:3px 10px;border-radius:99px;text-shadow:none}
+.lpill{display:flex;align-items:center;gap:6px;border:1.5px solid #f7e2b680;background:#ffffff26;color:#fff;border-radius:99px;padding:0 12px 0 10px;height:40px;font:700 14px "Noto Sans SC";cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:transform .3s var(--spring),background .3s}
+.lpill:active{transform:scale(.92)}.lpill.hint{animation:hint 2.4s ease 1.2s 2}@keyframes hint{0%,100%{box-shadow:0 0 0 0 #d9a44100}40%{box-shadow:0 0 0 8px #d9a44155}}
+.lov{align-items:center;z-index:90;padding:20px}
+.lcard{width:min(360px,100%);background:var(--page);border-radius:28px;padding:26px 20px 18px;text-align:center;box-shadow:0 30px 80px #0006}
+.lstar{width:54px;height:54px;margin:0 auto 10px;border-radius:99px;background:var(--red);color:var(--gold);display:grid;place-items:center}
+.lcard h3{margin:0;font:700 22px Cinzel,serif;color:var(--red2)}.lcard p{margin:6px 0 16px;color:var(--mute);font-size:13px}
+.lcard button{display:flex;align-items:center;justify-content:space-between;width:100%;border:1.5px solid var(--line);background:var(--soft);border-radius:16px;padding:14px 16px;margin-top:10px;cursor:pointer;min-height:56px;transition:transform .25s var(--spring),border-color .2s,background .2s}
+.lcard button b{font-size:17px}.lcard button span{font-size:13px;color:var(--mute)}
+.lcard button:hover,.lcard button[aria-current=true]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--page))}.lcard button:active{transform:scale(.96)}
+.lcard small{display:block;margin-top:14px;font-size:11.5px;color:var(--mute)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.row.wait{opacity:1;transform:none}}
 </style>
@@ -149,7 +159,7 @@ main{padding:0 0 130px}
 <body>
 <div class="app">
  <header class="hero">
-  <div class="hrow"><button class="circ" id="langBtn" type="button" aria-label="Language"></button><span></span><span style="width:42px"></span></div>
+  <div class="hrow"><button class="lpill" id="langBtn" type="button" aria-haspopup="dialog" aria-label="Language / 语言 / Bahasa"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg><span id="langTxt"></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button><span></span><span style="width:42px"></span></div>
   <div class="brand"><h1><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="currentColor"/></svg>Famous Nasi Kandar<svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="currentColor"/></svg></h1><p id="sub"></p></div>
  </header>
  <nav class="tabs" aria-label="Categories"><div class="tscroll" id="tabs"></div>
@@ -182,6 +192,14 @@ main{padding:0 0 130px}
  <div class="thanks"><b>Jutaan terima kasih!</b><p id="rThx"></p></div>
  <div class="rbar"><span id="rCount"></span><button id="rEdit" type="button"></button></div>
 </div>
+<div class="ov lov" id="lOv" hidden role="dialog" aria-modal="true" aria-label="Language"><div class="lcard" id="lCard">
+ <div class="lstar"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="currentColor"/></svg></div>
+ <h3>Famous Nasi Kandar</h3><p>请选择语言 · Choose your language · Pilih bahasa</p>
+ <button type="button" data-lang="zh"><b>中文</b><span>您好，欢迎光临</span></button>
+ <button type="button" data-lang="en"><b>English</b><span>Hello, welcome</span></button>
+ <button type="button" data-lang="ms"><b>Bahasa Melayu</b><span>Selamat datang</span></button>
+ <small>可随时点左上角 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:-1px"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg> 切换 · Change anytime at top-left</small>
+</div></div>
 <div id="toast" hidden role="status"></div>
 
 <script>
@@ -451,14 +469,20 @@ const hasPhoto=it=>PHOTOS.has(visKey(it));
 // ===== 静态文字 =====
 const LN={zh:'中',en:'EN',ms:'BM'};
 function drawStatic(){document.documentElement.lang=lang==='zh'?'zh-CN':lang;
- $('#langBtn').textContent=LN[lang];$('#sub').textContent=u('sub');$('#q').placeholder=u('search');$('#disc').textContent=u('disc');$('#none').textContent=u('empty');
+ $('#langTxt').textContent={zh:'中文',en:'English',ms:'BM'}[lang];$('#sub').textContent=u('sub');$('#q').placeholder=u('search');$('#disc').textContent=u('disc');$('#none').textContent=u('empty');
  $('#fFav').textContent=u('fav');$('#fMild').textContent=u('mild');$('#fSort').textContent=F.sort===-1?u('sortD'):u('sortU');
  $('#goTxt').textContent=u('go');$('#oT').textContent=u('order');$('#clear').textContent=u('clear');$('#rSub').textContent=u('rSub');$('#rThx').textContent=u('thx');$('#rEdit').textContent=u('edit');
  $('#lManis').textContent=t('manis');$('#lPedas').textContent=t('pedas');$('#lTak').textContent=t('tak');$('#lSini').textContent=t('sini');$('#lBungkus').textContent=t('bungkus');$('#lMeja').textContent=t('meja');$('#meja').placeholder=t('optional');
  $('#foot').textContent=(lang==='zh'?'价格为菜单价（RM），以店内结账为准':lang==='en'?'Menu prices in RM; the final bill is set by the restaurant':'Harga menu dalam RM; bil akhir ditentukan oleh kedai');
 }
 const LANGS=['zh','en','ms'];
-$('#langBtn').addEventListener('click',()=>{lang=LANGS[(LANGS.indexOf(lang)+1)%3];save();swap(()=>{drawStatic();drawTabs();draw();drawBar()});toast({zh:'中文',en:'English',ms:'Bahasa Melayu'}[lang])});
+function openLang(){$('#lOv').hidden=false;$('#lOv').querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-current',b.dataset.lang===lang));
+ if(!RM){$('#lOv').animate([{opacity:0},{opacity:1}],{duration:260});$('#lCard').animate([{transform:'scale(.86) translateY(20px)',opacity:0},{transform:'none',opacity:1}],{duration:520,easing:SPRING})}}
+function closeLang(){const o=$('#lOv');if(RM){o.hidden=true;return}$('#lCard').animate([{transform:'none',opacity:1},{transform:'scale(.92)',opacity:0}],{duration:200});o.animate([{opacity:1},{opacity:0}],{duration:220}).onfinish=()=>o.hidden=true}
+$('#langBtn').addEventListener('click',openLang);
+$('#lOv').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b){if(e.target.id==='lOv'&&chosen())closeLang();return}
+ const nl=b.dataset.lang,changed=nl!==lang;lang=nl;save();try{localStorage.setItem('fbLangChosen','1')}catch(_){}closeLang();if(changed)swap(()=>{drawStatic();drawTabs();draw();drawBar()})});
+const chosen=()=>{try{return localStorage.getItem('fbLangChosen')==='1'}catch(_){return true}};
 function swap(fn){if(RM){fn();return}const a=$('.app');a.animate([{opacity:1,filter:'blur(0)'},{opacity:.2,filter:'blur(6px)'}],{duration:150}).onfinish=()=>{fn();a.animate([{opacity:.2,filter:'blur(6px)'},{opacity:1,filter:'blur(0)'}],{duration:360,easing:SMOOTH})}}
 
 // ===== 分类标签 + 滚动联动 =====
@@ -523,7 +547,7 @@ function closeOv(ov,cb){if(ov.hidden)return;const sh=ov.querySelector('.sheet');
 [$('#dOv'),$('#oOv')].forEach(ov=>{ov.addEventListener('click',e=>{if(e.target===ov)closeOv(ov)});const sh=ov.querySelector('.sheet'),g=ov.querySelector('.grab');let y0=null,dy=0;
  g.addEventListener('pointerdown',e=>{y0=e.clientY;dy=0;g.setPointerCapture(e.pointerId)});g.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.max(0,e.clientY-y0);sh.style.transform=`translateY(${dy}px)`});
  const end=()=>{if(y0===null)return;y0=null;if(dy>100)closeOv(ov);else{sh.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:420,easing:SPRING});sh.style.transform=''}};g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end)});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#rc').hidden)closeRc();else if(!$('#dOv').hidden)closeOv($('#dOv'));else closeOv($('#oOv'))});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#lOv').hidden){if(chosen())closeLang();return}if(!$('#rc').hidden)closeRc();else if(!$('#dOv').hidden)closeOv($('#dOv'));else closeOv($('#oOv'))});
 
 // ===== 菜品详情 =====
 let dk=null,dsel={vi:0,si:0,ais:false};
@@ -576,6 +600,7 @@ function closeRc(){const r=$('#rc');if(RM){r.hidden=true;return}r.animate([{opac
 $('#goBtn').addEventListener('click',openRc);$('#rBack').addEventListener('click',closeRc);$('#rEdit').addEventListener('click',()=>{closeRc();setTimeout(openOrder,240)});
 
 drawStatic();drawTabs();draw();drawBar();
+if(!chosen())setTimeout(openLang,350);else $('#langBtn').classList.add('hint');
 
 }
 </script>
