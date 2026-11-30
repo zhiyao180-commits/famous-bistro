@@ -3,199 +3,180 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6e1022">
 <title>Famous Nasi Kandar Menu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 热情实用，像店里那本菜单夹被翻译成了中文
-   IDEA: 餐厅自己的酒红烫金菜单，每道菜配店家原图
-   PICTURE: 带照片的菜品卡片网格，就是页面本身
-   COLOUR and TYPE: 酒红 #7a1426 + 烫金 #c99a3c，马来文统一用红色粗体；Noto Serif SC 标题 + Noto Sans SC 正文
-   LAYOUT: 顶部横幅 → 吸顶筛选条 → 分类卡片网格 → 底部点单条 */
-:root{color-scheme:light dark;
---bg:light-dark(#fbf6ee,#1a0d10);--card:light-dark(#fff,#26151a);--ink:light-dark(#2a1416,#f3e7dc);
---mute:light-dark(#7d6560,#b9a39b);--red:#7a1426;--red2:light-dark(#7a1426,#e2687d);--gold:light-dark(#a87a22,#e0b85c);
---line:light-dark(#eadcc8,#3d262c);--chip:light-dark(#f4e6d0,#3a2228)}
+/* VOICE: 安静、高级的点餐 App，像手机系统自带的点餐助手
+   IDEA: 餐厅那本酒红烫金菜单夹，变成一张可以滑动的电子菜单 + 一张从打印口吐出来的小票
+   PICTURE: 每道菜左侧方形插画，点开是大图详情；出示页是一张打印小票
+   COLOUR and TYPE: 酒红 #6e1022 顶栏 + 金色 #d9a441 主按钮，白色列表；Cinzel 店名 + Noto Sans SC
+   LAYOUT: 顶栏 → 吸顶分类 → 分组列表 → 底部结算条；最宽 560px，桌面居中像手机 */
+:root{color-scheme:light dark;--spring:cubic-bezier(.34,1.56,.64,1);--smooth:cubic-bezier(.22,1,.36,1);
+--bg:light-dark(#f4efe8,#120a0c);--page:light-dark(#ffffff,#1c1114);--ink:light-dark(#1f1416,#f3e9e2);--mute:light-dark(#8c7d79,#a8968f);--line:light-dark(#efe7de,#2e1f23);
+--red:#6e1022;--red2:light-dark(#8a1a2e,#ef7d90);--gold:#d9a441;--chip:light-dark(#f3ede6,#2a1b1f);--soft:light-dark(#f7f3ee,#241619)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Noto Serif SC",serif;margin:0;line-height:1.15;text-wrap:balance}
-.wrap{max-width:1180px;margin:0 auto}
-.top{background:var(--red);color:#fbeedb;padding:max(26px,env(safe-area-inset-top)) max(5vw,16px) 26px;
- background-image:radial-gradient(circle at 85% 20%,#9a2236 0,transparent 55%),repeating-linear-gradient(90deg,#c99a3c55 0 2px,transparent 2px 14px);background-size:auto,100% 6px;background-repeat:no-repeat,repeat-x;background-position:0 0,0 100%}
-.top h1{font-size:clamp(28px,5vw,46px);font-weight:900}
-.top p{margin:8px 0 0;color:#ecd6bd;max-width:64ch}
-.strip{display:flex;gap:8px;margin-top:18px;overflow-x:auto;padding-bottom:4px}
-.strip .si{flex:none;width:100px;height:75px;border-radius:12px;overflow:hidden;border:2px solid #c99a3c}.strip .si svg{display:block;width:100%;height:100%}
-.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
-.tools .wrap{display:grid;gap:8px}
-#q{font:16px "Noto Sans SC",sans-serif;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;width:100%}
-.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-.chips button{flex:none;font:14px "Noto Sans SC";padding:7px 12px;border-radius:99px;border:1.5px solid transparent;background:var(--chip);color:var(--ink);cursor:pointer;min-height:36px;white-space:nowrap}
-.chips button[aria-pressed=true]{background:var(--red);color:#fff}
-.chips.f button{background:none;border-color:var(--line)}.chips.f button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1a0d10}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.band{padding:8px max(5vw,16px) 110px}
-.cat{margin-top:30px;scroll-margin-top:150px}
-.cat h2{font-size:clamp(24px,3.4vw,32px);color:var(--red2)}.cat h2 small{font:500 15px "Noto Sans SC";color:var(--mute);margin-left:8px}
-.note{color:var(--mute);font-size:15px;margin:4px 0 6px;max-width:70ch}
-.sub{font-weight:700;margin:18px 0 8px;color:var(--gold)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:12px}
-@media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
-.cd{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.ph{position:relative;aspect-ratio:4/3;background:var(--chip)}
-.ph img,.ph svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.fav{position:absolute;top:6px;right:6px;width:38px;height:38px;border-radius:99px;border:0;background:#0006;color:#fff;font-size:19px;cursor:pointer;line-height:1}
-.fav[aria-pressed=true]{background:#c99a3c;color:#2a1416}
-.badge{position:absolute;left:6px;top:6px;display:flex;gap:4px}
-.badge span{font-size:12px;padding:2px 8px;border-radius:99px;background:#7a1426;color:#fff}
-.badge span.hot{background:#c2410c}
-.bd{padding:9px 10px 10px;display:flex;flex-direction:column;gap:2px;flex:1}
-.zh{font-weight:700;line-height:1.35}
-.ms{display:flex;align-items:center;gap:2px;color:var(--red2);font-weight:700;font-size:14px;line-height:1.3;border:0;background:none;padding:2px 0;text-align:left;cursor:pointer;font-family:"Noto Sans SC"}
-.ms svg{flex:none;color:var(--gold)}
-.pr{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:6px}
-.pr b{font-variant-numeric:tabular-nums;white-space:nowrap}.pr b small{font-weight:400;color:var(--mute);font-size:12px}
-.add{flex:none;min-width:44px;height:40px;border-radius:11px;border:0;background:var(--red);color:#fff;font:700 17px "Noto Sans SC";cursor:pointer;padding:0 10px}
-.tips{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-.box h3{font-size:20px;margin-bottom:8px}.box ul{margin:0;padding-left:1.1em}.box li{margin:5px 0}
-.m{font-weight:700;color:var(--red2)}
-.empty{color:var(--mute);padding:30px 0;text-align:center}
-.foot{color:var(--mute);font-size:13px;margin-top:28px}
-#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));z-index:20;width:min(560px,calc(100% - 24px))}
-#barOpen{width:100%;display:flex;align-items:center;gap:12px;border:0;border-radius:16px;background:var(--red);color:#fff;padding:12px 18px;font:700 16px "Noto Sans SC";box-shadow:0 10px 30px #0004;cursor:pointer;min-height:56px}
-#barOpen i{font-style:normal;background:#c99a3c;color:#2a1416;border-radius:99px;min-width:28px;padding:2px 8px}
-#barOpen span:last-child{margin-left:auto;color:#f0cfa3}
-.ov{position:fixed;inset:0;z-index:30;background:#0007;display:flex;align-items:flex-end;justify-content:center}
-.pane{background:var(--bg);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px max(18px,4vw) max(24px,env(safe-area-inset-bottom))}
-.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-18px;background:var(--bg);padding:6px 0 10px;z-index:1}
-.hd h2{font-size:24px}
-.x{border:0;background:var(--chip);color:var(--ink);width:44px;height:44px;border-radius:12px;font-size:22px;cursor:pointer}
-.ln{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.ln .th{width:56px;height:56px;border-radius:10px;overflow:hidden;position:relative;background:var(--chip)}
-.ln .th img,.ln .th svg{width:100%;height:100%;object-fit:cover;display:block}
-.lt b{display:block;font-size:18px;color:var(--red2)}.lt span{font-size:13px;color:var(--mute)}
-.lc{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
-.seg{display:flex;flex-wrap:wrap;gap:4px}
-.seg button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:6px 10px;font:14px "Noto Sans SC";cursor:pointer;min-height:38px}
-.seg button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
-.qty{display:flex;align-items:center;gap:8px;margin-left:auto}
-.qty button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
-.qty b{min-width:1.4em;text-align:center}.lp{white-space:nowrap;font-weight:700;min-width:5.2em;text-align:right}
-#opts{display:grid;gap:8px;margin:16px 0;padding:14px;border-radius:14px;background:var(--chip)}
-#opts label{display:flex;align-items:center;gap:8px;min-height:32px}
-#opts input[type=checkbox],#opts input[type=radio]{width:20px;height:20px;accent-color:#7a1426}
-#opts .r{display:flex;flex-wrap:wrap;gap:6px 18px}
-#meja{width:5em;font:16px "Noto Sans SC";padding:6px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
-.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.btn{border:1.5px solid var(--red2);background:none;color:var(--red2);border-radius:12px;padding:10px 16px;font:700 15px "Noto Sans SC";cursor:pointer;min-height:44px}
-.btn.solid{background:var(--red);border-color:var(--red);color:#fff}
-#sum2{color:var(--mute);font-size:14px;margin:0 0 10px}
-#card{position:fixed;inset:0;z-index:40;background:#fffdf8;color:#1c0d0f;overflow:auto;padding:max(18px,env(safe-area-inset-top)) max(18px,5vw) 30px}
-#card .top2{display:flex;justify-content:space-between;align-items:center;gap:10px}
-#card .hello{font:700 22px "Noto Sans SC";color:#7a1426}
-.cl{display:flex;gap:12px;width:100%;text-align:left;border:0;border-bottom:2px solid #eadcc8;background:none;color:inherit;padding:14px 0;cursor:pointer;font-family:"Noto Sans SC";align-items:center}
-.cq{font:900 clamp(30px,8vw,44px)/1 "Noto Serif SC";color:#a87a22;min-width:1.6em}
-.cl b{display:block;font-size:clamp(26px,7vw,40px);line-height:1.15;font-weight:700}
-.cl small{display:block;font-size:14px;color:#7d6560;margin-top:4px}
-.cl .th{flex:none;width:64px;height:64px;border-radius:12px;overflow:hidden;margin-left:auto;position:relative}
-.cl .th img,.cl .th svg{width:100%;height:100%;object-fit:cover;display:block}
-#cardEx{font:700 clamp(20px,5vw,28px) "Noto Sans SC";margin:18px 0 6px}
-#cardSay{color:#7d6560;font-size:15px;margin:0 0 16px}
-#card .x{background:#f4e6d0;color:#1c0d0f}
-#card .btn{border-color:#7a1426;color:#7a1426}#card .btn.solid{color:#fff}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;z-index:50;background:#2a1416;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;max-width:90vw}
-.langs{display:flex;gap:6px;justify-content:flex-end;margin-bottom:14px;flex-wrap:wrap}
-.langs button{border:1.5px solid #e9c98a;background:none;color:#fbeedb;border-radius:99px;padding:6px 14px;font:600 14px "Noto Sans SC";min-height:38px;cursor:pointer}
-.langs button[aria-pressed=true]{background:#c99a3c;border-color:#c99a3c;color:#2a1416}
-.art{position:absolute;inset:0}.art svg{width:100%;height:100%;display:block}
-.cd{transition:transform .15s,box-shadow .15s}.cd:hover{transform:translateY(-2px);box-shadow:0 8px 20px #0001}
-.add.on{background:#c99a3c;color:#2a1416;font-size:14px}
-#cardTot{font:900 clamp(24px,6vw,32px) "Noto Serif SC";color:#7a1426;margin:0 0 8px}
-@media(prefers-reduced-motion:no-preference){
-.add.pop{animation:pop .35s ease}@keyframes pop{40%{transform:scale(1.18)}}
-#barOpen.bump{animation:bump .4s ease}@keyframes bump{30%{transform:translateY(-6px)}}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}}
-
-.cl{animation:rise .3s ease both}
-.art svg{animation:fade .4s ease}@keyframes fade{from{opacity:0}}}
-
-:root{--spring:cubic-bezier(.34,1.56,.64,1);--smooth:cubic-bezier(.22,1,.36,1)}
-.tools{transition:background .3s,box-shadow .3s,backdrop-filter .3s}
-body.scrolled .tools{background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(18px);backdrop-filter:saturate(1.8) blur(18px);box-shadow:0 6px 24px #0000001a;border-bottom-color:transparent}
-#cats{position:relative}#cats .ind{position:absolute;left:0;top:0;height:100%;border-radius:99px;background:var(--red);transition:transform .5s var(--spring),width .5s var(--spring);z-index:0}
-#cats button{position:relative;z-index:1;transition:color .3s}#cats button[aria-pressed=true]{background:transparent;color:#fff}
-.chips button{transition:background .3s,color .3s,transform .25s var(--spring)}.chips button:active{transform:scale(.92)}
-.cd{opacity:1;transform:none;transition:transform .35s var(--spring),box-shadow .3s}
-.cd.seen:not(.in){opacity:0;transform:translateY(18px) scale(.97)}
-.cd.in{transition:opacity .55s var(--smooth) var(--d,0ms),transform .65s var(--spring) var(--d,0ms),box-shadow .3s}
-.cd:active{transform:scale(.97)}
-.add{transition:background .3s,color .3s,transform .3s var(--spring),min-width .4s var(--spring)}.add:active{transform:scale(.88)}
-.add.on{min-width:76px}
-.fav{transition:transform .3s var(--spring),background .3s;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.fav.pop{animation:fpop .5s var(--spring)}@keyframes fpop{40%{transform:scale(1.35) rotate(-12deg)}}
-.flyer{position:fixed;z-index:60;overflow:hidden;pointer-events:none;box-shadow:0 10px 30px #0004}.flyer svg{width:100%;height:100%;display:block}
-#barOpen{-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);background:color-mix(in srgb,#7a1426 88%,transparent);transition:transform .3s var(--spring)}#barOpen:active{transform:scale(.97)}
-#barN{display:inline-block}
-.ov{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);background:#0006}
-.pane{will-change:transform;box-shadow:0 -10px 40px #0003}
-.hd{cursor:grab;touch-action:none}.hd::before{content:"";position:absolute;left:50%;top:-8px;width:40px;height:5px;margin-left:-20px;border-radius:9px;background:var(--line)}
-.seg button{transition:background .25s,color .25s,transform .25s var(--spring)}.seg button:active{transform:scale(.92)}
-.qty button{transition:transform .25s var(--spring)}.qty button:active{transform:scale(.85)}
-.ln{animation:rise .4s var(--smooth) both}
-#toast{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:#2a1416d9;border-radius:99px;padding:10px 18px;animation:tin .45s var(--spring)}@keyframes tin{from{transform:translate(-50%,24px) scale(.9);opacity:0}}
-.cl{display:flex}
-.btn{transition:transform .25s var(--spring),background .3s}.btn:active{transform:scale(.95)}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.cd.seen:not(.in){opacity:1;transform:none}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+button{font-family:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;background:var(--page);min-height:100vh;position:relative;box-shadow:0 0 60px #0000000f}
+/* 顶栏 */
+.hero{position:relative;background:var(--red);color:#f7e7c8;padding:max(14px,env(safe-area-inset-top)) 16px 22px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% -20%,#a32a40 0,transparent 55%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M22 4l4 14 14 4-14 4-4 14-4-14-14-4 14-4z' fill='%23d9a441' opacity='.09'/%3E%3C/svg%3E");pointer-events:none}
+.hrow{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.circ{width:42px;height:42px;border-radius:99px;border:0;background:#ffffffe6;color:var(--red);display:grid;place-items:center;cursor:pointer;font:700 13px "Noto Sans SC";transition:transform .3s var(--spring)}
+.circ:active{transform:scale(.88)}.circ[aria-pressed=false]{background:#ffffff40;color:#fff}
+.brand{position:relative;text-align:center;margin-top:6px}
+.brand h1{margin:0;font:700 clamp(25px,7vw,32px)/1.1 Cinzel,serif;letter-spacing:.02em;color:#f7e2b6;display:flex;align-items:center;justify-content:center;gap:10px}
+.brand h1 svg{flex:none;color:var(--gold)}
+.brand p{margin:6px 0 0;font-size:13px;color:#e8c99a}
+/* 分类 */
+.tabs{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--page) 86%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);padding:10px 0 8px;border-radius:18px 18px 0 0;margin-top:-14px}
+.tscroll{position:relative;display:flex;gap:8px;overflow-x:auto;padding:0 14px;scrollbar-width:none}.tscroll::-webkit-scrollbar{display:none}
+.tscroll button{position:relative;z-index:1;flex:none;border:0;background:var(--chip);border-radius:99px;padding:8px 15px;font-size:14px;font-weight:500;cursor:pointer;min-height:38px;white-space:nowrap;transition:color .3s,transform .25s var(--spring);display:flex;align-items:center;gap:6px}
+.tscroll button:active{transform:scale(.93)}
+.tscroll button[aria-current=true]{color:#3a1d00;background:transparent;font-weight:700}
+.tscroll button svg{display:none}.tscroll button[aria-current=true] svg{display:block}
+.tind{position:absolute;left:0;top:0;height:38px;border-radius:99px;background:var(--gold);z-index:0;transition:transform .5s var(--spring),width .5s var(--spring)}
+.tools{display:flex;gap:8px;padding:8px 14px 0;align-items:center}
+.search{flex:1;display:flex;align-items:center;gap:8px;background:var(--chip);border-radius:12px;padding:0 12px;min-height:40px}
+.search input{flex:1;border:0;background:none;font:16px "Noto Sans SC";color:var(--ink);outline:none;min-height:40px}
+.ft{flex:none;border:1.5px solid var(--line);background:none;border-radius:12px;min-height:40px;padding:0 10px;font-size:13px;cursor:pointer;transition:background .25s,transform .25s var(--spring)}
+.ft:active{transform:scale(.92)}.ft[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.disc{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:12px;padding:14px 18px 0;text-align:center}.disc::before,.disc::after{content:"";flex:1;height:1px;background:var(--line)}
+/* 列表 */
+main{padding:0 0 130px}
+.sec{padding:18px 14px 0;scroll-margin-top:110px}
+.sec h2{margin:0 0 4px 4px;font-size:15px;font-weight:700}.sec h2 small{font-weight:400;color:var(--mute);font-size:12px;margin-left:6px}
+.sub{margin:12px 4px 2px;font-size:12px;color:var(--mute);font-weight:500}
+.row{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;padding:10px 4px;cursor:pointer;border-radius:16px;transition:background .2s}
+.row:active{background:var(--soft)}
+.th{position:relative;width:104px;height:104px;border-radius:18px;overflow:hidden;background:var(--soft);box-shadow:0 4px 14px #00000012}
+.th>div,.th svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tag{position:absolute;left:6px;top:6px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;background:#6e1022e6;color:#fff;z-index:1}.tag.hot{left:auto;right:6px;background:#c2410ce6}
+.info{display:flex;flex-direction:column;min-height:104px;padding-top:2px}
+.nm{font-size:16px;font-weight:700;line-height:1.3}
+.ms{font-size:12.5px;color:var(--mute);margin-top:2px;line-height:1.3}
+.pr{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.price b{display:block;color:var(--red2);font-size:17px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}.price b small{font-size:11px;font-weight:500;color:var(--mute);margin-left:3px}
+.price span{display:block;font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.stp{display:flex;align-items:center;gap:6px}
+.stp button{width:30px;height:30px;border-radius:99px;border:0;display:grid;place-items:center;cursor:pointer;transition:transform .25s var(--spring)}
+.stp button:active{transform:scale(.8)}
+.stp .pl{background:var(--ink);color:var(--page)}.stp .mn{background:var(--chip);color:var(--ink)}
+.stp b{min-width:18px;text-align:center;font-variant-numeric:tabular-nums;font-size:15px}
+.stp .mn,.stp b{animation:sin .35s var(--spring)}@keyframes sin{from{opacity:0;transform:translateX(14px) scale(.6)}}
+.row{opacity:1}.row.wait{opacity:0;transform:translateY(14px)}.row.in{transition:opacity .5s var(--smooth),transform .6s var(--spring),background .2s}
+.empty{color:var(--mute);text-align:center;padding:40px 20px}
+.foot{color:var(--mute);font-size:12px;padding:24px 18px;text-align:center}
+/* 底部结算条 */
+.bar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,100%);z-index:40;background:color-mix(in srgb,var(--page) 92%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-radius:22px 22px 0 0;box-shadow:0 -8px 30px #0000001a;padding:12px 16px max(12px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;transition:transform .5s var(--spring)}
+.bar.off{transform:translate(-50%,110%)}
+.bag{position:relative;border:0;background:none;padding:0;cursor:pointer;color:var(--red2)}
+.bag i{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);font:700 12px "Noto Sans SC";font-style:normal;color:#fff}
+.tot{flex:1;cursor:pointer}.tot b{display:block;font-size:20px;font-weight:900;color:var(--red2);font-variant-numeric:tabular-nums}.tot span{font-size:12px;color:var(--mute)}
+.go{border:0;background:var(--gold);color:#2a1400;font:700 15px "Noto Sans SC";border-radius:99px;padding:12px 18px;display:flex;align-items:center;gap:6px;cursor:pointer;min-height:48px;box-shadow:0 6px 16px #d9a44155;transition:transform .25s var(--spring)}
+.go:active{transform:scale(.94)}
+/* 面板 */
+.ov{position:fixed;inset:0;z-index:30;background:#0007;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center}
+.sheet{position:relative;background:var(--page);width:min(560px,100%);max-height:94vh;overflow:auto;border-radius:26px 26px 0 0;padding-bottom:110px;will-change:transform}
+.grab{position:sticky;top:0;height:22px;z-index:3;touch-action:none;cursor:grab}.grab::before{content:"";position:absolute;left:50%;top:8px;width:40px;height:5px;margin-left:-20px;border-radius:9px;background:#ffffffaa;box-shadow:0 0 0 1px #0001}
+.x{position:absolute;top:14px;right:14px;z-index:4;width:40px;height:40px;border-radius:99px;border:0;background:#ffffffd9;color:#222;font-size:20px;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;place-items:center}
+.big{position:relative;margin-top:-22px;aspect-ratio:4/3;overflow:hidden;border-radius:26px 26px 0 0}.big svg{width:100%;height:100%;display:block}
+.big .note{position:absolute;left:14px;bottom:10px;font-size:11px;color:#fff;text-shadow:0 1px 3px #0008}
+.dbody{padding:18px 20px 0}
+.dhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.dbody h3{margin:0;font-size:24px;font-weight:900;line-height:1.2}.dbody .ms{font-size:14px;margin-top:4px}
+.dprice{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 4px}
+.dprice b{font-size:22px;color:var(--red2);font-weight:900}.dprice span{font-size:13px;color:var(--mute);margin-left:4px}
+.dprice .stp button{width:36px;height:36px}
+.opt{margin-top:12px}.opt h4{margin:0 0 6px;font-size:13px;color:var(--mute);font-weight:500}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1.5px solid var(--line);background:var(--page);border-radius:12px;padding:7px 12px;font-size:14px;cursor:pointer;min-height:40px;transition:all .25s var(--spring)}
+.seg button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;transform:scale(1.03)}
+.ref{margin-top:18px;border-radius:20px;padding:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--gold) 16%,var(--page)),var(--soft))}
+.ref h4{margin:0 0 12px;display:flex;align-items:center;gap:6px;font-size:16px}
+.ref h5{margin:12px 0 6px;font-size:13px;font-weight:500;color:var(--mute)}
+.ings{display:flex;flex-wrap:wrap;gap:6px}.ings span{background:var(--page);border-radius:99px;padding:4px 11px;font-size:13px}
+.algs{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}
+.algs div{background:var(--page);border-radius:14px;padding:10px 4px;text-align:center;font-size:12px;color:var(--red2)}.algs svg{display:block;margin:0 auto 4px}
+.ref small{display:block;margin-top:10px;font-size:11.5px;color:var(--mute)}
+.addbig{margin:18px 20px 0;width:calc(100% - 40px);border:0;border-radius:16px;background:var(--red);color:#fff;font:700 16px "Noto Sans SC";min-height:52px;cursor:pointer;transition:transform .25s var(--spring)}.addbig:active{transform:scale(.96)}
+/* 点单面板 */
+.ohead{padding:4px 20px 6px;display:flex;justify-content:space-between;align-items:center}.ohead h3{margin:0;font-size:20px}
+.ohead button{border:0;background:none;color:var(--mute);font-size:14px;cursor:pointer;min-height:40px}
+.ln{display:grid;grid-template-columns:60px minmax(0,1fr);gap:12px;padding:12px 20px;border-bottom:1px solid var(--line)}
+.ln .tb{width:60px;height:60px;border-radius:14px;overflow:hidden;position:relative}.ln .tb svg{width:100%;height:100%;display:block}
+.ln b{display:block;font-size:15px}.ln .ms{margin:0}
+.lc{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.lc .seg button{min-height:34px;padding:4px 10px;font-size:13px}
+.lc .stp{margin-left:auto}.lp{font-weight:700;font-size:14px;min-width:4.5em;text-align:right;font-variant-numeric:tabular-nums}
+.opts{margin:14px 20px 0;padding:14px;border-radius:16px;background:var(--soft);display:grid;gap:6px}
+.opts label{display:flex;align-items:center;gap:8px;min-height:34px;font-size:14px}.opts input[type=checkbox],.opts input[type=radio]{width:20px;height:20px;accent-color:#6e1022}
+.opts .r{display:flex;flex-wrap:wrap;gap:4px 18px}.m{color:var(--red2);font-weight:700;font-size:13px}
+#meja{width:5em;font:16px "Noto Sans SC";padding:6px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--page);color:var(--ink)}
+/* 小票 */
+#rc{position:fixed;inset:0;z-index:60;background:light-dark(#f2ede6,#140b0e);overflow:auto;padding:max(14px,env(safe-area-inset-top)) 18px 130px}
+.rtop{max-width:520px;margin:0 auto;display:flex;align-items:center}.back{border:0;background:none;font-size:26px;cursor:pointer;width:44px;height:44px;color:var(--ink)}
+.rtitle{text-align:center;max-width:520px;margin:14px auto 0}.rtitle h2{margin:0;font-size:clamp(24px,6.5vw,30px);font-weight:900}.rtitle p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.printer{max-width:480px;margin:24px auto 0;position:relative}
+.slot{height:16px;border-radius:99px;background:linear-gradient(#2a1b1f,#4a3036);box-shadow:inset 0 3px 6px #000a;position:relative;z-index:2}
+.paperwrap{overflow:hidden;margin:-8px 14px 0;position:relative;z-index:1}
+.paper{background:#fffdf8;color:#1c1214;padding:20px 20px 30px;box-shadow:0 10px 30px #0000001f;position:relative;
+ -webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 12px) no-repeat,radial-gradient(circle 7px at 7px 100%,transparent 6.5px,#000 7px) bottom/14px 13px repeat-x;mask:linear-gradient(#000,#000) top/100% calc(100% - 12px) no-repeat,radial-gradient(circle 7px at 7px 100%,transparent 6.5px,#000 7px) bottom/14px 13px repeat-x}
+.paper .lab{display:flex;align-items:center;gap:10px;color:#9a8c86;font-size:13px;justify-content:center;margin-bottom:6px}.paper .lab::before,.paper .lab::after{content:"";flex:1;border-top:2px dotted #d8cec5}
+.ri{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px dashed #e6ddd3}
+.ri b{display:block;font-size:clamp(20px,5.5vw,24px);font-weight:900;line-height:1.2}.ri small{display:block;color:#8c7d79;font-size:13px;margin-top:3px}
+.ri em{font-style:normal;font-weight:900;font-size:22px;white-space:nowrap}
+.rx{padding:12px 0 0;font-weight:700;font-size:16px}
+.rt{display:flex;justify-content:space-between;padding-top:10px;font-size:15px;color:#6e1022;font-weight:900}
+.thanks{text-align:center;margin:28px auto 0;max-width:480px}.thanks b{font-size:20px}.thanks p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.rbar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,100%);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px max(14px,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--page) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:22px 22px 0 0}
+.rbar span{color:var(--mute);font-size:14px}.rbar button{border:0;background:var(--red);color:#fff;border-radius:99px;padding:12px 18px;font:700 15px "Noto Sans SC";cursor:pointer;min-height:46px}
+#toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:70;background:#1f1416d9;color:#fff;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:99px;padding:9px 18px;font-size:14px;max-width:88vw;animation:tin .45s var(--spring)}@keyframes tin{from{transform:translate(-50%,20px) scale(.9);opacity:0}}
+.flyer{position:fixed;z-index:80;overflow:hidden;pointer-events:none;border-radius:18px;box-shadow:0 10px 30px #0004}.flyer svg{width:100%;height:100%;display:block}
 [hidden]{display:none!important}
-
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.row.wait{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
-<div class="langs" id="langs" role="group" aria-label="Language"></div>
-<h1 id="h1"></h1>
-<p id="intro"></p>
-<div class="strip" id="strip"></div>
-</div></header>
-
-<div class="tools"><div class="wrap">
- <input id="q" type="search" placeholder="搜中文或马来文，如：炒饭 / goreng / 奶茶" aria-label="搜索菜单">
- <div class="chips" id="cats"></div>
- <div class="chips f" id="flt"></div>
-</div></div>
-
-<main class="band"><div class="wrap">
- <div id="out"></div>
- <p class="empty" id="none" hidden>没有符合条件的菜，放宽一下筛选试试。</p>
-
- <div class="tips" id="tips"></div>
+<div class="app">
+ <header class="hero">
+  <div class="hrow"><button class="circ" id="langBtn" type="button" aria-label="Language"></button><span></span><button class="circ" id="fxBtn" type="button" aria-label="¥"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 0 1-13.7 5.6M4 12A8 8 0 0 1 17.7 6.4"/><path d="M18 3v3.5h-3.5M6 21v-3.5h3.5"/><path d="M9.5 8.5 12 12l2.5-3.5M9.5 12.5h5M9.5 15h5M12 12v4.5"/></svg></button></div>
+  <div class="brand"><h1><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="currentColor"/></svg>Famous Nasi Kandar<svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="currentColor"/></svg></h1><p id="sub"></p></div>
+ </header>
+ <nav class="tabs" aria-label="Categories"><div class="tscroll" id="tabs"></div>
+  <div class="tools"><label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".5"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" aria-label="Search"></label><button class="ft" id="fFav" type="button" aria-pressed="false"></button><button class="ft" id="fMild" type="button" aria-pressed="false"></button><button class="ft" id="fSort" type="button" aria-pressed="false"></button></div>
+ </nav>
+ <p class="disc" id="disc"></p>
+ <main id="out"></main>
+ <p class="empty" id="none" hidden></p>
  <p class="foot" id="foot"></p>
-</div></main>
+</div>
 
-<div id="bar" hidden><button type="button" id="barOpen"><span id="barL"></span><i id="barN">0</i><span id="barT"></span></button></div>
+<div class="bar off" id="bar"><button class="bag" id="bagBtn" type="button" aria-label="Order"><svg width="34" height="38" viewBox="0 0 34 38"><path d="M11 12V9a6 6 0 0 1 12 0v3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M4 12h26l-2 23H6z" fill="currentColor"/></svg><i id="barN">0</i></button>
+ <div class="tot" id="totBtn"><b id="barT">RM 0.00</b><span id="barFx"></span></div>
+ <button class="go" id="goBtn" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M8 7h8M8 11h8M8 15h5" stroke="#d9a441" stroke-width="2"/></svg><span id="goTxt"></span></button></div>
 
-<div class="ov" id="sheet" hidden role="dialog" aria-modal="true" aria-label="我的点单"><div class="pane">
- <div class="hd"><h2 id="myT"></h2><button class="x" id="closeSheet" type="button" aria-label="关闭">×</button></div>
- <div id="lines"></div>
- <div id="opts">
+<div class="ov" id="dOv" hidden><div class="sheet" id="dSheet"><div class="grab"></div><button class="x" id="dX" type="button" aria-label="Close">×</button><div id="dBody"></div></div></div>
+<div class="ov" id="oOv" hidden><div class="sheet" id="oSheet"><div class="grab"></div><div class="ohead"><h3 id="oT"></h3><button id="clear" type="button"></button></div><div id="lines"></div>
+ <div class="opts" id="opts">
   <label><input type="checkbox" id="optManis"> <span id="lManis"></span> <span class="m">Kurang manis</span></label>
   <label><input type="checkbox" id="optPedas"> <span id="lPedas"></span> <span class="m">Kurang pedas</span></label>
   <label><input type="checkbox" id="optTak"> <span id="lTak"></span> <span class="m">Tak nak pedas</span></label>
   <div class="r"><label><input type="radio" name="where" value="sini"> <span id="lSini"></span></label><label><input type="radio" name="where" value="bungkus"> <span id="lBungkus"></span></label></div>
   <label><span id="lMeja"></span> <input id="meja" inputmode="numeric" maxlength="4"></label>
- </div>
- <p id="sum2"></p>
- <div class="acts"><button class="btn solid" type="button" id="showCard"></button><button class="btn" type="button" id="clear"></button><button class="btn" type="button" id="undo" hidden></button></div>
-</div></div>
+ </div></div></div>
 
-<div id="card" hidden role="dialog" aria-modal="true" aria-label="给服务员看的点单">
- <div class="top2"><span class="hello">Hai, saya nak order:</span><button class="x" id="cardClose" type="button" aria-label="返回">×</button></div>
- <div id="cardLines"></div>
- <p id="cardEx"></p><p id="cardTot"></p>
- <p id="cardSay"></p>
- <div class="acts"><button class="btn solid" type="button" id="copy"></button></div>
- 
+<div id="rc" hidden role="dialog" aria-modal="true">
+ <div class="rtop"><button class="back" id="rBack" type="button" aria-label="Back">←</button></div>
+ <div class="rtitle"><h2>Helo, saya nak buat pesanan</h2><p id="rSub"></p></div>
+ <div class="printer"><div class="slot"></div><div class="paperwrap"><div class="paper" id="paper"></div></div></div>
+ <div class="thanks"><b>Jutaan terima kasih!</b><p id="rThx"></p></div>
+ <div class="rbar"><span id="rCount"></span><button id="rEdit" type="button"></button></div>
 </div>
 <div id="toast" hidden role="status"></div>
 
@@ -581,6 +562,47 @@ function enName(it){
  const g=GEN[it.gt];if(g){const m=modEN(it.ms);return m?g+' · '+m:g}
  return EO[it.ms]||it.ms}
 
+
+// ===== 菜品参考：按菜名推测食材与过敏原（仅供参考） =====
+const ING={coco:['椰浆饭','Coconut rice','Nasi santan'],sambal:['参巴辣酱','Sambal','Sambal'],anch:['江鱼仔','Anchovies','Ikan bilis'],peanut:['花生','Peanuts','Kacang tanah'],egg:['鸡蛋','Egg','Telur'],cuke:['黄瓜','Cucumber','Timun'],
+ flour:['面粉','Wheat flour','Tepung gandum'],marg:['牛油/人造黄油','Butter/margarine','Mentega/marjerin'],curry:['咖喱汁','Curry','Kuah kari'],wwf:['全麦面粉','Wholemeal flour','Tepung gandum penuh'],onion:['洋葱','Onion','Bawang'],
+ batter:['米浆','Rice batter','Adunan beras'],dal:['黑豆','Black lentils','Kacang hitam'],chut:['椰子酸辣酱','Coconut chutney','Chutney kelapa'],cmilk:['椰浆','Coconut milk','Santan'],rice:['米饭','Rice','Nasi'],soy:['酱油','Soy sauce','Kicap'],chili:['辣椒','Chilli','Cili'],veg:['蔬菜','Vegetables','Sayur'],
+ ymee:['黄面','Yellow noodles','Mee kuning'],tofu:['豆腐','Tofu','Tauhu'],maggi:['快熟面','Instant noodles','Mi segera'],bread:['面包','Bread','Roti'],kaya:['咖椰酱','Kaya','Kaya'],pepper:['胡椒','Pepper','Lada'],ramen:['火鸡面','Buldak ramen','Ramen Buldak'],sausage:['香肠','Sausage','Sosej'],
+ cheese:['芝士','Cheese','Keju'],fritter:['炸物','Fritters','Cucur'],psauce:['花生酱汁','Peanut sauce','Kuah kacang'],broth:['汤底','Broth','Sup'],spice:['香料','Spices','Rempah'],lemongrass:['香茅','Lemongrass','Serai'],lime:['青柠','Lime','Limau'],
+ chicken:['鸡肉','Chicken','Ayam'],beef:['牛肉','Beef','Daging'],mutton:['羊肉','Mutton','Kambing'],prawn:['虾','Prawn','Udang'],squid:['鱿鱼','Squid','Sotong'],fish:['鱼','Fish','Ikan'],mush:['蘑菇','Mushroom','Cendawan'],belacan:['虾膏','Shrimp paste','Belacan'],
+ ginger:['姜','Ginger','Halia'],turmeric:['黄姜','Turmeric','Kunyit'],banana:['香蕉','Banana','Pisang'],condensed:['炼乳','Condensed milk','Susu pekat'],evap:['淡奶','Evaporated milk','Susu cair'],tea:['红茶','Black tea','Teh'],coffee:['咖啡','Coffee','Kopi'],sugar:['糖','Sugar','Gula'],
+ milo:['美禄粉','Milo powder','Serbuk Milo'],malt:['麦芽粉','Malt powder','Serbuk malt'],rose:['玫瑰糖浆','Rose syrup','Sirap ros'],milk:['牛奶','Milk','Susu'],jelly:['仙草','Grass jelly','Cincau'],lychee:['荔枝','Lychee','Laici'],lemon:['柠檬','Lemon','Lemon'],honey:['蜂蜜','Honey','Madu'],
+ barley:['薏米','Barley','Barli'],ice:['冰','Ice','Ais'],plum:['酸梅','Sour plum','Asam boi'],herb:['草本','Herbs','Herba'],goat:['羊奶','Goat milk','Susu kambing'],coconut:['椰子','Coconut','Kelapa'],beans:['红豆、玉米','Red beans, corn','Kacang merah, jagung'],icecream:['冰淇淋','Ice cream','Aiskrim'],
+ fruit:['新鲜水果','Fresh fruit','Buah segar'],carrot:['胡萝卜','Carrot','Lobak merah'],tomato:['番茄','Tomato','Tomato'],water:['水','Water','Air'],cereal:['谷物麦片','Cereal','Bijirin'],pb:['花生酱','Peanut butter','Mentega kacang'],potato:['土豆','Potato','Kentang'],ghee:['印度酥油','Ghee','Minyak sapi']};
+const ALG={gluten:['麸质','Gluten','Gluten'],egg:['鸡蛋','Egg','Telur'],dairy:['乳制品','Dairy','Tenusu'],peanut:['花生','Peanut','Kacang'],shell:['甲壳类','Shellfish','Kerang-kerangan'],fish:['鱼类','Fish','Ikan'],soy:['大豆','Soy','Soya']};
+const AICON={gluten:'<path d="M12 21V8" stroke="currentColor" stroke-width="1.6"/><g fill="currentColor"><ellipse cx="9.5" cy="9" rx="2" ry="3" transform="rotate(-30 9.5 9)"/><ellipse cx="14.5" cy="9" rx="2" ry="3" transform="rotate(30 14.5 9)"/><ellipse cx="9.5" cy="14" rx="2" ry="3" transform="rotate(-30 9.5 14)"/><ellipse cx="14.5" cy="14" rx="2" ry="3" transform="rotate(30 14.5 14)"/><ellipse cx="12" cy="5" rx="1.8" ry="2.6"/></g>',
+ egg:'<path d="M12 3c4 0 6.5 6 6.5 10a6.5 6.5 0 0 1-13 0C5.5 9 8 3 12 3z" fill="currentColor"/>',dairy:'<path d="M9 3h6v3l2 3v12H7V9l2-3z" fill="currentColor"/><rect x="9" y="12" width="6" height="4" rx="1" fill="#fff" opacity=".6"/>',
+ peanut:'<path d="M12 3c3 0 4.5 2.5 3.5 5-.6 1.5.6 2.5.6 4.5C16 17 14 21 12 21s-4-4-4-8.5c0-2 1.2-3 .6-4.5C7.5 5.5 9 3 12 3z" fill="currentColor"/>',shell:'<path d="M5 9c2-4 9-5 12-1 2 3 0 7-3 8l2 4-4-3c-3 0-6-1-7-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+ fish:'<path d="M3 12c3-5 10-6 14 0-4 6-11 5-14 0zm14 0 4-4v8z" fill="currentColor"/>',soy:'<path d="M5 17c2-8 9-12 14-12-1 6-5 13-14 12z" fill="currentColor"/><circle cx="10" cy="14" r="1.6" fill="#fff" opacity=".6"/><circle cx="14" cy="10" r="1.6" fill="#fff" opacity=".6"/>'};
+function refOf(it){const K=(it.ms+' '+it.n+' '+it.gt).toLowerCase(),c=it.cid,I=new Set,A=new Set;const add=(...k)=>k.forEach(x=>I.add(x));
+ if(c==='nl'){add('coco','sambal','anch','peanut','egg','cuke')}
+ if(c==='roti'){if(/naan|tandoori/.test(K))add(/tandoori/.test(K)?'spice':'flour','marg');else if(/capati/.test(K))add('wwf');else if(/murtabak/.test(K))add('flour','egg','onion','curry');else add('flour','marg','curry')}
+ if(c==='india'){if(/tosai|uthappam/.test(K))add('batter','dal','chut');else if(/appom/.test(K))add('batter','cmilk');else if(/vadai/.test(K))add('dal','onion','chili');else if(/idli/.test(K))add('batter','dal','chut');else if(/samosa|karipap/.test(K))add('flour','potato','curry');else if(/kuih/.test(K))add('cmilk','sugar');else if(/popiah/.test(K))add('flour','veg');else if(/puttu/.test(K))add('batter','coconut','sugar');else if(/poori/.test(K))add('flour','potato','spice');else if(/nasi lemak/.test(K))add('coco','sambal','anch');else if(/mee/.test(K))add('ymee','soy');else if(/bihun/.test(K))add('veg','soy');else add('rice','soy')}
+ if(['mamak','ngm','mm'].includes(c)){if(/sup|tomyam|tom yam|laksa|perisa/.test(K)&&!/goreng/.test(K)){add('broth','spice');if(/tomyam|tom yam|thai/.test(K))add('lemongrass','lime','chili');if(/mee|kuey|bihun|maggi|indo/.test(K))add(/maggi|indo|perisa|laksa/.test(K)?'maggi':'ymee')}
+  else if(/nasi/.test(K))add('rice','egg','soy','chili','veg');else if(/telur/.test(it.gt.toLowerCase())||/bistik|dadar|mata thai/.test(K))add('egg','onion');else add(/maggi|indo/.test(K)?'maggi':'ymee','egg','soy','veg',c==='mamak'?'tofu':'chili')}
+ if(c==='toast'){if(/telur ayam/.test(K))add('egg','soy','pepper');else add('bread','marg');if(/^roti bakar$/.test(it.ms.toLowerCase()))add('kaya');if(/french/.test(K))add('egg','milk')}
+ if(c==='korea'){if(/rojak/.test(K))add('fritter','tofu','egg','psauce','cuke');else if(/tambah/.test(K)){}else add('ramen','sausage','cheese','chili')}
+ if(c==='lauk'){if(/kailan|kangkung|kacang|sayur|cendawan goreng/.test(K))add('veg');else add(/udang/.test(it.gt.toLowerCase())?'prawn':'chicken','spice');if(/tepung/.test(K))add('flour');if(/kicap/.test(K))add('soy');if(/merah|pedas|paprik/.test(K))add('chili')}
+ if(c==='teh'){if(/teh|kopi/.test(K)&&!/sirap/.test(K))add(/kopi/.test(K)&&!/teh/.test(K)?'coffee':'tea');if(/tarik|teh c|kopi c|masala|cincau/.test(K)&&!/teh o/.test(K))add(/teh c|kopi c/.test(K)?'evap':'condensed');if(/teh o|kopi o/.test(K))add('sugar');
+  if(/milo/.test(K))add('milo','condensed');if(/nescafe/.test(K))add('coffee');if(/nestlo|horlicks/.test(K))add('malt','milk');if(/nestum/.test(K))add('cereal','milk');if(/sirap/.test(K))add('rose');if(/bandung/.test(K))add('evap');if(/godzilla/.test(K))add('icecream');if(/masala/.test(K))add('spice')}
+ if(c==='kopi'){if(/water/.test(K))add('water');else if(/coke|sprite|pepsi|7-up|100 plus|f&n/.test(K))add('sugar');else if(/soya/.test(K))add('sugar');else if(/xtra/.test(K))add('sugar');else add('coffee','sugar','condensed');if(/tongkat|misai|ginseng|jantan|radix/.test(K))add('herb');if(/goat/.test(K))add('goat')}
+ if(c==='juice'){if(/abc/.test(K))add('ice','beans','jelly','peanut','condensed','rose');else if(/kelapa/.test(K))add('coconut');else if(/carrot/.test(K))add('carrot');else if(/tomato/.test(K))add('tomato');else if(/cucumber/.test(K))add('cuke');else add('fruit');if(/milk/.test(K))add('milk');if(/lychee/.test(K))add('lychee');if(/asam/.test(K))add('plum');add('sugar')}
+ if(/limau|lime/.test(K))add('lime');if(/lemon/.test(K))add('lemon');if(/honey/.test(K))add('honey');if(/barli/.test(K))add('barley');if(/cincau/.test(K))add('jelly');if(/lychee/.test(K))add('lychee');if(/asam boi/.test(K))add('plum');if(/halia/.test(K))add('ginger');if(/ais|ice/.test(K)&&!/rice/.test(K)&&c!=='juice')add('ice');
+ if(!['teh','kopi','juice'].includes(c)){if(/ayam|chicken/.test(K)&&!/perisa ayam/.test(K))add('chicken');if(/daging/.test(K))add('beef');if(/kambing/.test(K))add('mutton');if(/udang|seafood|campur/.test(K))add('prawn');if(/sotong|seafood/.test(K))add('squid');if(/ikan|sardin/.test(K))add('fish');
+  if(/telur|egg/.test(K))add('egg');if(/cheese|mozzarella/.test(K))add('cheese');if(/bawang|onion/.test(K))add('onion');if(/cili|pedas|sambal/.test(K))add('chili');if(/pisang/.test(K))add('banana');if(/cendawan/.test(K))add('mush');if(/belacan/.test(K))add('belacan');if(/kicap/.test(K))add('soy');if(/kunyit/.test(K))add('turmeric');
+  if(/susu/.test(K))add('condensed');if(/kaya/.test(K))add('kaya');if(/milo/.test(K))add('milo');if(/horlicks/.test(K))add('malt');if(/peanut/.test(K))add('pb');if(/ghee/.test(K))add('ghee');if(/butter|planta/.test(K))add('marg');if(/sosej/.test(K))add('sausage')}
+ const has=k=>I.has(k);
+ if(['flour','wwf','ymee','maggi','bread','ramen','fritter','cereal','malt','sausage'].some(has)||has('soy'))A.add('gluten');
+ if(['egg','kaya'].some(has)||/nasi goreng|mee goreng|murtabak/.test(K))A.add('egg');
+ if(['condensed','evap','milk','cheese','marg','ghee','icecream','goat','milo','malt'].some(has))A.add('dairy');
+ if(['peanut','psauce','pb'].some(has))A.add('peanut');if(['prawn','squid','belacan'].some(has))A.add('shell');if(['fish','anch'].some(has)||/laksa|ikan masin/.test(K))A.add('fish');if(['soy','tofu'].some(has)||/soya/.test(K))A.add('soy');
+ return {ing:[...I],alg:[...A]}}
+
 // ===== 卡片上的完整中文名 =====
 const GZ={'Roti Canai 印度煎饼':'煎饼','Roti Sarang Burung 鸟巢煎饼':'鸟巢煎饼','Murtabak 夹馅大煎饼':'夹馅煎饼','Naan 印度烤馕':'烤馕','Capati 全麦薄饼':'全麦薄饼','Tosai 多萨脆饼':'多萨脆饼','Uthappam 厚米饼':'厚米饼','Appom Special 碗形米饼':'碗形米饼',
 'Nasi Goreng 炒饭':'炒饭','Mee / Bihun / Kuey Teow 炒面 / 米粉 / 粿条':'炒面','Nasi Goreng 马来炒饭':'炒饭','冬阴功汤 面 / 米粉 / 粿条':'冬阴功汤面','炒 面 / 米粉 / 美极 / 粿条':'炒面'};
@@ -612,8 +634,8 @@ let lang='zh';try{lang=localStorage.getItem('fbLang')||''}catch(_){}
 if(!T[lang])lang=/^zh/i.test(navigator.language)?'zh':/^(ms|id)/i.test(navigator.language)?'ms':'en';
 let cat='all',F={fav:false,mild:false,sort:0},favs=[];
 let order=[],opt={manis:true,pedas:false,takpedas:false,where:'sini',meja:''};
-try{const o=JSON.parse(localStorage.getItem('fbOrder3')||'null');if(o){order=(o.order||[]).filter(l=>byKey[l.ik]);opt=Object.assign(opt,o.opt||{});favs=o.favs||[]}}catch(_){}
-const save=()=>{try{localStorage.setItem('fbOrder3',JSON.stringify({order,opt,favs}));localStorage.setItem('fbLang',lang)}catch(_){}};
+try{const o=JSON.parse(localStorage.getItem('fbOrder4')||'null');if(o){order=(o.order||[]).filter(l=>byKey[l.ik]);opt=Object.assign(opt,o.opt||{});favs=o.favs||[]}}catch(_){}
+const save=()=>{try{localStorage.setItem('fbOrder4',JSON.stringify({order,opt,favs}));localStorage.setItem('fbLang',lang)}catch(_){}};
 const t=k=>T[lang][k];
 
 // ===== 名字 =====
@@ -626,159 +648,163 @@ function lloc(l){const it=byKey[l.ik];if(lang==='ms')return it.sec;
  if(it.sz){z+=' · '+t('size')[it.sizes[l.si].j];if(it.isHot&&l.ais&&it.sizes[l.si].j<2)z+=' · '+t('icew')}return z}
 const lprice=l=>{const it=byKey[l.ik];return num(it.sz?it.sizes[l.si].p:it.p)};
 
-// ===== 朗读 / 提示 =====
-function say(s){
- if(!('speechSynthesis' in window)){toast(t('nospeech'));return}
- try{const vs=speechSynthesis.getVoices(),v=vs.find(x=>/^ms/i.test(x.lang))||vs.find(x=>/^id/i.test(x.lang));
-  const u=new SpeechSynthesisUtterance(s);if(v){u.voice=v;u.lang=v.lang}else u.lang='ms-MY';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast(t('nospeech'))}
-}
-try{speechSynthesis.getVoices()}catch(_){}
-let tt;function toast(s){const el=$('#toast');el.textContent=s;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,1600)}
 
-// ===== 插画：进入屏幕才画 =====
-const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target;el.innerHTML=svgOf(byKey[el.dataset.art]);io.unobserve(el)}}),{rootMargin:'400px'}):null;
-function paint(root){root.querySelectorAll('[data-art]:empty').forEach(el=>io?io.observe(el):el.innerHTML=svgOf(byKey[el.dataset.art]))}
-
-// ===== 静态文字 =====
-function drawStatic(){
- document.documentElement.lang=lang==='zh'?'zh-CN':lang;document.title=t('title');
- $('#h1').textContent=t('title');$('#intro').textContent=t('intro');$('#q').placeholder=t('search');$('#none').textContent=t('empty');
- $('#langs').innerHTML=[['zh','中文'],['en','English'],['ms','Bahasa Melayu']].map(([k,s])=>`<button type="button" data-l="${k}" aria-pressed="${lang===k}">${s}</button>`).join('');
- $('#tips').innerHTML=`<div class="box"><h3>${t('tipsT')}</h3><ul>${t('tips').map(x=>`<li>${x}</li>`).join('')}</ul></div>`+(t('cheat').length?`<div class="box"><h3>${t('cheatT')}</h3><ul>${t('cheat').map(([m,z])=>`<li><span class="m">${m}</span> — ${z}</li>`).join('')}</ul></div>`:'');
- $('#foot').textContent=t('foot');
- $('#myT').textContent=t('my');$('#barL').textContent=t('my');
- $('#lManis').textContent=t('manis');$('#lPedas').textContent=t('pedas');$('#lTak').textContent=t('tak');$('#lSini').textContent=t('sini');$('#lBungkus').textContent=t('bungkus');$('#lMeja').textContent=t('meja');$('#meja').placeholder=t('optional');
- $('#showCard').textContent=t('show');$('#clear').textContent=t('clear');$('#undo').textContent=t('undo');$('#copy').textContent=t('copy');
- $('#strip').innerHTML=[['nl','Nasi Lemak Ayam Goreng'],['roti','Telur'],['mamak','Biasa'],['toast','Roti Bakar'],['mm','Seafood'],['korea','Cheese · B'],['lauk','Kangkung Belacan'],['teh','Teh Tarik / Kopi'],['juice','ABC Ais Campur'],['india','Masala']]
-  .map(([c,m])=>{const it=ITEMS.find(i=>i.cid===c&&i.ms===m);return it?`<span class="si">${svgOf(it)}</span>`:''}).join('');
-}
-$('#langs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;save();swap(()=>{drawStatic();drawChips();draw();drawOrder()})});
-
-// ===== 筛选 =====
-const catName=c=>lang==='ms'?c.ms:CN[c.id][lang];
-function drawChips(){
- $('#cats').innerHTML=`<button type="button" data-c="all" aria-pressed="${cat==='all'}">${t('all')}</button>`+CATS.map(c=>`<button type="button" data-c="${c.id}" aria-pressed="${cat===c.id}">${catName(c)}</button>`).join('');
- $('#flt').innerHTML=[['fav',t('fav')+(favs.length?' '+favs.length:'')],['mild',t('mild')],['up',t('up')],['down',t('down')]]
-  .map(([k,s])=>`<button type="button" data-f="${k}" aria-pressed="${k==='up'?F.sort===1:k==='down'?F.sort===-1:!!F[k]}">${s}</button>`).join('');
-}
-$('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;drawChips();draw();window.scrollTo({top:$('#out').offsetTop-170,behavior:'smooth'})});
-$('#flt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.f;
- if(k==='up'||k==='down'){const v=k==='up'?1:-1;F.sort=F.sort===v?0:v}else F[k]=!F[k];drawChips();draw()});
-$('#q').addEventListener('input',draw);
-
-// ===== 卡片 =====
-function ok(it,q){if(F.fav&&!favs.includes(key(it)))return false;if(F.mild&&it.hot)return false;
- return !q||[it.zh,it.en,it.ms,it.n,it.gt,it.sec].join(' ').toLowerCase().includes(q)}
-const cnt=it=>order.filter(o=>o.ik===key(it)).reduce((a,o)=>a+o.q,0);
-const hText=c=>lang==='zh'?c.note:lang==='en'?CNOTE[c.id]:'';
-const gText=g=>{const ms=g.split(/ (?=[一-鿿])/)[0];const zh=g.slice(ms.length).trim();return lang==='zh'?g:lang==='en'?(GHEAD[g]||ms)+(GHEAD[g]&&/[A-Za-z]/.test(ms)&&GHEAD[g]!==ms?' · '+ms:''):(/[A-Za-z]/.test(ms)?ms:(GHEAD[g]||g))};
-function cardHTML(it){const x=key(it),c=cnt(it),fv=favs.includes(x),dn=dispName(it),mn=msName(it);
- return `<div class="cd"><div class="ph"><div class="art" data-art="${x}"></div><div class="badge">${it.rec?`<span>${t('rec')}</span>`:''}${it.hot?`<span class="hot">${t('hot')}</span>`:''}</div>
- <button class="fav" type="button" data-fav="${x}" aria-pressed="${fv}" aria-label="${t('fav')}">${fv?'★':'☆'}</button></div>
- <div class="bd"><span class="zh">${dn}</span>${lang==='ms'?'':`<span class="ms">${mn}</span>`}
- <div class="pr"><b>${num(it.p)===null?it.p:'RM '+f(it.p)}${it.from?` <small>${t('from')}</small>`:''}</b><button class="add${c?' on':''}" type="button" data-a="${x}" aria-label="${t('add')}">${c?t('ordered')+' '+c:'＋'}</button></div></div></div>`}
-function draw(){
- const q=$('#q').value.trim().toLowerCase();let n=0;
- const h=CATS.filter(c=>cat==='all'||cat===c.id).map(c=>{
-  const its=ITEMS.filter(it=>it.cid===c.id&&ok(it,q));n+=its.length;if(!its.length)return'';
-  let body;if(F.sort)body=`<div class="grid">${its.slice().sort((a,b)=>{const x=num(a.p),y=num(b.p);if(x===null)return 1;if(y===null)return -1;return (x-y)*F.sort}).map(cardHTML).join('')}</div>`;
-  else{const gs=[...new Set(its.map(i=>i.gt))];body=gs.map(g=>(g?`<div class="sub">${gText(g)}</div>`:'')+`<div class="grid">${its.filter(i=>i.gt===g).map(cardHTML).join('')}</div>`).join('')}
-  const nt=hText(c);
-  return `<section class="cat" id="c-${c.id}"><h2>${catName(c)}${lang!=='ms'?`<small>${c.ms}</small>`:''}</h2>${nt?`<p class="note">${nt}</p>`:''}${body}</section>`}).join('');
- $('#out').innerHTML=h;$('#none').hidden=n>0;paint($('#out'));
-}
-$('#out').addEventListener('click',e=>{
- let b=e.target.closest('[data-a]');if(b){const it=byKey[b.dataset.a];add(it);fly(b.closest('.cd').querySelector('.art'));b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');const c=cnt(it);b.textContent=t('ordered')+' '+c;b.classList.add('on');return}
- b=e.target.closest('[data-fav]');if(b){const k=b.dataset.fav;favs=favs.includes(k)?favs.filter(x=>x!==k):[...favs,k];save();drawChips();const on=favs.includes(k);b.setAttribute('aria-pressed',on);b.textContent=on?'★':'☆';b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');if(F.fav)draw()}
-});
-
-// ===== 点单 =====
-const lk=l=>JSON.stringify([l.ik,l.vi,l.si,!!l.ais]);
-function add(it){const l={ik:key(it),vi:0,si:0,ais:false,q:1};const ex=order.find(o=>lk(o)===lk(l));if(ex)ex.q++;else order.push(l);save();drawOrder();toast(t('added')+lname(l));
- const bar=$('#barOpen');bar.classList.remove('bump');void bar.offsetWidth;bar.classList.add('bump')}
-function total(){let s=0,u=false;order.forEach(l=>{const p=lprice(l);if(p===null)u=true;else s+=p*l.q});return{s,u}}
-const money=(s,u)=>'RM '+f(s)+(u?' + '+t('market'):'');
-function drawOrder(){
- const n=order.reduce((a,l)=>a+l.q,0),{s,u}=total();
- const wasHidden=$('#bar').hidden;$('#bar').hidden=!n;if(n&&wasHidden&&!RM)$('#bar').animate([{transform:'translate(-50%,140%)'},{transform:'translate(-50%,0)'}],{duration:560,easing:SPRING});tick($('#barN'),n);roll($('#barT'),s,u);
- $('#lines').innerHTML=order.length?order.map((l,i)=>{const it=byKey[l.ik];return `<div class="ln"><div class="th">${svgOf(it)}</div><div>
-  <div class="lt"><b>${lname(l)}</b><span>${lloc(l)}</span></div><div class="lc">
-   ${it.v?`<div class="seg">${it.v.map((v,j)=>`<button type="button" data-v="${i}" data-j="${j}" aria-pressed="${j===l.vi}">${lang==='zh'&&it.vz?it.vz[j]:lang==='en'&&it.ve?it.ve[j]:(t('var')[v]||v)}</button>`).join('')}</div>`:''}
-   ${it.sz&&it.sizes.length>1?`<div class="seg">${it.sizes.map((z,j)=>`<button type="button" data-s="${i}" data-j="${j}" aria-pressed="${j===l.si}">${t('size')[z.j]} ${f(z.p)}</button>`).join('')}</div>`:''}
-   ${it.sz&&it.isHot&&it.sizes[l.si].j<2?`<div class="seg"><button type="button" data-ais="${i}" data-j="0" aria-pressed="${!l.ais}">${t('hotw')}</button><button type="button" data-ais="${i}" data-j="1" aria-pressed="${!!l.ais}">${t('icew')}</button></div>`:''}
-   <div class="qty"><button type="button" data-m="${i}" aria-label="-">−</button><b>${l.q}</b><button type="button" data-p="${i}" aria-label="+">＋</button><span class="lp">${lprice(l)===null?t('market'):'RM '+f(lprice(l)*l.q)}</span></div>
-  </div></div></div>`}).join(''):`<p class="empty">${t('none')}</p>`;
- $('#optManis').checked=opt.manis;$('#optPedas').checked=opt.pedas;$('#optTak').checked=opt.takpedas;$('#meja').value=opt.meja;
- document.querySelectorAll('[name=where]').forEach(r=>r.checked=r.value===opt.where);
- $('#sum2').textContent=`${t('total')} ${money(s,u)}`;
-}
-function merge(){const m=[];order.forEach(l=>{const ex=m.find(o=>lk(o)===lk(l));if(ex)ex.q+=l.q;else m.push(l)});order=m}
-$('#lines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;let l;
- if(d.p)order[+d.p].q++;else if(d.m){l=order[+d.m];if(--l.q<=0)order.splice(+d.m,1)}
- else if(d.v)order[+d.v].vi=+d.j;else if(d.s)order[+d.s].si=+d.j;else if(d.ais)order[+d.ais].ais=d.j==='1';else return;
- merge();save();drawOrder();draw()});
-$('#opts').addEventListener('change',()=>{opt.manis=$('#optManis').checked;opt.pedas=$('#optPedas').checked;opt.takpedas=$('#optTak').checked;
- opt.where=(document.querySelector('[name=where]:checked')||{}).value||'sini';opt.meja=$('#meja').value.replace(/[^0-9A-Za-z]/g,'').slice(0,4);save()});
-$('#meja').addEventListener('input',()=>$('#opts').dispatchEvent(new Event('change')));
-$('#barOpen').addEventListener('click',openSheet);
-$('#closeSheet').addEventListener('click',closeSheet);
-$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
-let last=null;
-$('#clear').addEventListener('click',()=>{last=order;order=[];save();drawOrder();draw();$('#undo').hidden=false});
-$('#undo').addEventListener('click',()=>{if(last){order=last;last=null;save();drawOrder();draw()}$('#undo').hidden=true});
-
-// ===== 给服务员看（始终马来文） =====
-function sentence(){
- let s='Hai, saya nak order '+order.map(l=>(NUM[l.q]||l.q)+' '+lname(l)).join(', ')+'.';
- if(opt.manis&&order.some(l=>byKey[l.ik].sz))s+=' Air kurang manis.';if(opt.takpedas)s+=' Tak nak pedas.';else if(opt.pedas)s+=' Kurang pedas.';
- s+=opt.where==='bungkus'?' Semua bungkus.':' Makan sini.';if(opt.meja)s+=' Meja nombor '+opt.meja+'.';return s+' Terima kasih!'}
-$('#showCard').addEventListener('click',()=>{if(!order.length)return;
- $('#cardLines').innerHTML=order.map((l,i)=>`<div class="cl" style="animation-delay:${120+i*70}ms"><span class="cq">${l.q}×</span><span><b>${lname(l)}</b><small>${lloc(l)}${lang==='ms'?'':' · '+byKey[l.ik].sec}</small></span><span class="th">${svgOf(byKey[l.ik])}</span></div>`).join('');
- const ex=[];if(opt.manis&&order.some(l=>byKey[l.ik].sz))ex.push('Air kurang manis');if(opt.takpedas)ex.push('Tak nak pedas');else if(opt.pedas)ex.push('Kurang pedas');
- ex.push(opt.where==='bungkus'?'Semua bungkus':'Makan sini');if(opt.meja)ex.push('Meja '+opt.meja);
- const {s,u}=total();$('#cardEx').textContent=ex.join(' · ');$('#cardTot').textContent=`Jumlah ${money(s,u).replace(t('market'),'harga semasa')}`;$('#cardSay').textContent=sentence();
- openCard()});
-$('#cardClose').addEventListener('click',()=>{closeCard();openSheet()});
-$('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(sentence());toast(t('copied'))}catch(_){toast(t('copyfail'))}});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#card').hidden){closeCard();openSheet()}else closeSheet()});
-
-
-// ===== 动效 =====
+// ===== 新界面文字 =====
+const U={zh:{sub:'24 小时营业 · Since 2005',search:'搜菜名',fav:'★ 收藏',mild:'不辣',sortU:'价格 ↑',sortD:'价格 ↓',disc:'菜品图片与参考信息为示意，请以实物为准',empty:'没有符合条件的菜',
+ go:'向店员展示',items:n=>`${n} 件`,ref:'菜品参考',ing:'可能包含的食材',alg:'可能包含的常见过敏原',algNone:'未发现常见过敏原',refNote:'根据菜名推测，仅供参考；如有过敏请先向店员确认。',pic:'插画仅供参考',
+ add:'加入点单',variant:'选择',size:'杯型',temp:'冷热',order:'我的点单',clear:'清空',rSub:'您好，我想点…',lab:'请向服务员展示',thx:'非常感谢！',edit:'返回修改',fx:'≈ ¥',fxOn:'已显示人民币参考价',fxOff:'已关闭人民币参考价',from:'起',sum:'合计'},
+ en:{sub:'Open 24 hours · Since 2005',search:'Search dishes',fav:'★ Saved',mild:'Not spicy',sortU:'Price ↑',sortD:'Price ↓',disc:'Pictures and notes are illustrations — the real dish may differ',empty:'No matching dishes',
+ go:'Show to staff',items:n=>`${n} item${n>1?'s':''}`,ref:'About this dish',ing:'May contain',alg:'Possible allergens',algNone:'No common allergens found',refNote:'Guessed from the dish name. If you have allergies, please check with the staff.',pic:'Illustration for reference',
+ add:'Add to order',variant:'Choose',size:'Size',temp:'Hot / iced',order:'My order',clear:'Clear',rSub:'Hello, I would like to order…',lab:'Please show to the staff',thx:'Thank you very much!',edit:'Edit order',fx:'≈ ¥',fxOn:'Showing RMB reference prices',fxOff:'RMB prices hidden',from:'from',sum:'Total'},
+ ms:{sub:'Dibuka 24 jam · Sejak 2005',search:'Cari hidangan',fav:'★ Simpan',mild:'Tak pedas',sortU:'Harga ↑',sortD:'Harga ↓',disc:'Gambar dan maklumat hanya ilustrasi',empty:'Tiada hidangan sepadan',
+ go:'Tunjuk pelayan',items:n=>`${n} item`,ref:'Maklumat hidangan',ing:'Mungkin mengandungi',alg:'Alergen biasa',algNone:'Tiada alergen biasa dikesan',refNote:'Anggaran berdasarkan nama hidangan. Jika ada alahan, sila semak dengan pelayan.',pic:'Ilustrasi sahaja',
+ add:'Tambah',variant:'Pilih',size:'Saiz',temp:'Panas / ais',order:'Pesanan saya',clear:'Kosongkan',rSub:'',lab:'Sila tunjuk kepada pelayan',thx:'',edit:'Ubah pesanan',fx:'≈ ¥',fxOn:'Harga RMB dipaparkan',fxOff:'Harga RMB disembunyikan',from:'dari',sum:'Jumlah'}};
+const u=k=>U[lang][k];
+const RATE=1.72; // 1 RM ≈ ¥1.72（参考汇率）
+let fx=lang==='zh';try{const v=localStorage.getItem('fbFx');if(v!==null)fx=v==='1'}catch(_){}
+const yuan=p=>p===null?'':`≈ ¥${(p*RATE).toFixed(2)}`;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SPRING='cubic-bezier(.34,1.56,.64,1)',SMOOTH='cubic-bezier(.22,1,.36,1)';
-function fly(art){if(RM||!art||!art.innerHTML)return;const a=art.getBoundingClientRect(),bar=$('#barOpen').getBoundingClientRect();
- const g=document.createElement('div');g.className='flyer';g.innerHTML=art.innerHTML;Object.assign(g.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});document.body.appendChild(g);
- const dx=bar.left+30-a.left-a.width/2,dy=bar.top+bar.height/2-a.top-a.height/2;
- g.animate([{transform:'translate(0,0) scale(1)',borderRadius:'14px',opacity:1},{transform:`translate(${dx*.45}px,${dy*.35-90}px) scale(.55)`,borderRadius:'40px',opacity:1,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(.12)`,borderRadius:'999px',opacity:.6}],{duration:720,easing:SMOOTH}).onfinish=()=>g.remove()}
-function tick(el,n){if(el.textContent==String(n))return;el.textContent=n;if(RM)return;el.animate([{transform:'translateY(-60%) scale(1.3)',opacity:0},{transform:'none',opacity:1}],{duration:420,easing:SPRING})}
-let shown=0,rq;function roll(el,s,u){cancelAnimationFrame(rq);const from=shown,t0=performance.now(),D=RM?0:500;
- const step=now=>{const k=D?Math.min(1,(now-t0)/D):1,e=1-Math.pow(1-k,3);el.textContent=money(from+(s-from)*e,u);if(k<1)rq=requestAnimationFrame(step);else shown=s};rq=requestAnimationFrame(step)}
-function swap(fn){if(RM){fn();return}const m=$('main');m.animate([{opacity:1,filter:'blur(0)'},{opacity:0,filter:'blur(6px)'}],{duration:160,easing:'ease-in'}).onfinish=()=>{fn();m.animate([{opacity:0,filter:'blur(6px)',transform:'translateY(8px)'},{opacity:1,filter:'blur(0)',transform:'none'}],{duration:380,easing:SMOOTH})}}
-function openSheet(){drawOrder();const ov=$('#sheet'),p=ov.querySelector('.pane');ov.hidden=false;p.style.transform='';
- if(!RM){ov.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});p.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:520,easing:SPRING})}$('#closeSheet').focus()}
-function closeSheet(){const ov=$('#sheet');if(ov.hidden)return;const p=ov.querySelector('.pane');if(RM){ov.hidden=true;return}
- const cur=p.style.transform||'none';p.animate([{transform:cur},{transform:'translateY(105%)'}],{duration:300,easing:'cubic-bezier(.4,0,1,1)'});ov.animate([{opacity:1},{opacity:0}],{duration:300}).onfinish=()=>{ov.hidden=true;p.style.transform=''}}
-function openCard(){const c=$('#card'),b=$('#showCard').getBoundingClientRect();$('#sheet').hidden=true;c.hidden=false;
- if(!RM){const x=b.left+b.width/2,y=b.top+b.height/2;c.animate([{clipPath:`circle(0px at ${x}px ${y}px)`},{clipPath:`circle(150% at ${x}px ${y}px)`}],{duration:620,easing:SMOOTH})}$('#cardClose').focus()}
-function closeCard(){$('#card').hidden=true}
-// 下拉关闭点单面板
-{const p=$('#sheet .pane'),h=$('#sheet .hd');let y0=null,dy=0;
- h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;y0=e.clientY;dy=0;p.style.transition='none';h.setPointerCapture(e.pointerId)});
- h.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.max(0,e.clientY-y0);p.style.transform=`translateY(${dy}px)`});
- const end=()=>{if(y0===null)return;y0=null;p.style.transition='';if(dy>110)closeSheet();else{p.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:420,easing:SPRING});p.style.transform=''}};
- h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)}
-// 类别滑块
-function slide(){const box=$('#cats'),on=box.querySelector('[aria-pressed=true]');let ind=box.querySelector('.ind');if(!ind){ind=document.createElement('i');ind.className='ind';box.prepend(ind)}
- if(on){ind.style.width=on.offsetWidth+'px';ind.style.transform=`translateX(${on.offsetLeft}px)`;if(!RM)on.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}}
-new MutationObserver(slide).observe($('#cats'),{childList:true});
-// 卡片逐个浮现
-const rv='IntersectionObserver' in window&&!RM?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rv.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'}):null;
-new MutationObserver(()=>{let i=0;document.querySelectorAll('#out .cd:not(.seen)').forEach(c=>{c.classList.add('seen');if(rv){c.style.setProperty('--d',(i++%4)*55+'ms');rv.observe(c)}else c.classList.add('in')})}).observe($('#out'),{childList:true});
-// 顶部毛玻璃
-addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>8),{passive:true});
+let tt;function toast(s){const el=$('#toast');el.textContent=s;el.hidden=false;el.style.animation='none';void el.offsetWidth;el.style.animation='';clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,1500)}
+const ICO='<svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="currentColor"/></svg>';
+const PLUS='<svg width="14" height="14" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+const MINUS='<svg width="14" height="14" viewBox="0 0 24 24"><path d="M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+
+// ===== 插画懒加载 =====
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const el=e.target;el.innerHTML=svgOf(byKey[el.dataset.art]);io.unobserve(el)}}),{rootMargin:'500px'}):null;
+const paint=root=>root.querySelectorAll('[data-art]:empty').forEach(el=>io?io.observe(el):el.innerHTML=svgOf(byKey[el.dataset.art]));
+const sq=it=>svgOf(it).replace(/viewBox="[^"]*"/,/teh|kopi|juice/.test(it.cid)?'viewBox="25 0 150 150"':'viewBox="30 18 140 140"');
+
+// ===== 静态文字 =====
+const LN={zh:'中',en:'EN',ms:'BM'};
+function drawStatic(){document.documentElement.lang=lang==='zh'?'zh-CN':lang;
+ $('#langBtn').textContent=LN[lang];$('#sub').textContent=u('sub');$('#q').placeholder=u('search');$('#disc').textContent=u('disc');$('#none').textContent=u('empty');
+ $('#fFav').textContent=u('fav');$('#fMild').textContent=u('mild');$('#fSort').textContent=F.sort===-1?u('sortD'):u('sortU');
+ $('#goTxt').textContent=u('go');$('#oT').textContent=u('order');$('#clear').textContent=u('clear');$('#rSub').textContent=u('rSub');$('#rThx').textContent=u('thx');$('#rEdit').textContent=u('edit');
+ $('#lManis').textContent=t('manis');$('#lPedas').textContent=t('pedas');$('#lTak').textContent=t('tak');$('#lSini').textContent=t('sini');$('#lBungkus').textContent=t('bungkus');$('#lMeja').textContent=t('meja');$('#meja').placeholder=t('optional');
+ $('#foot').textContent=(fx?`¥ ≈ RM × ${RATE} · `:'')+(lang==='zh'?'价格为菜单价（RM），以店内结账为准':lang==='en'?'Menu prices in RM; the final bill is set by the restaurant':'Harga menu dalam RM; bil akhir ditentukan oleh kedai');
+ $('#fxBtn').setAttribute('aria-pressed',fx)}
+const LANGS=['zh','en','ms'];
+$('#langBtn').addEventListener('click',()=>{lang=LANGS[(LANGS.indexOf(lang)+1)%3];save();swap(()=>{drawStatic();drawTabs();draw();drawBar()});toast({zh:'中文',en:'English',ms:'Bahasa Melayu'}[lang])});
+$('#fxBtn').addEventListener('click',()=>{fx=!fx;try{localStorage.setItem('fbFx',fx?'1':'0')}catch(_){}drawStatic();draw();drawBar();toast(fx?u('fxOn'):u('fxOff'))});
+function swap(fn){if(RM){fn();return}const a=$('.app');a.animate([{opacity:1,filter:'blur(0)'},{opacity:.2,filter:'blur(6px)'}],{duration:150}).onfinish=()=>{fn();a.animate([{opacity:.2,filter:'blur(6px)'},{opacity:1,filter:'blur(0)'}],{duration:360,easing:SMOOTH})}}
+
+// ===== 分类标签 + 滚动联动 =====
+const catName=c=>lang==='ms'?c.ms:CN[c.id][lang];
+let curCat=CATS[0].id;
+function drawTabs(){$('#tabs').innerHTML='<i class="tind"></i>'+CATS.map(c=>`<button type="button" data-c="${c.id}" aria-current="${c.id===curCat}">${ICO}${catName(c)}</button>`).join('');moveInd(false)}
+function moveInd(scroll=true){const b=$(`#tabs [data-c="${curCat}"]`),i=$('#tabs .tind');if(!b||!i)return;$('#tabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-current',x===b));
+ i.style.width=b.offsetWidth+'px';i.style.transform=`translateX(${b.offsetLeft}px)`;if(scroll){const s=$('#tabs');s.scrollTo({left:b.offsetLeft-s.clientWidth/2+b.offsetWidth/2,behavior:RM?'auto':'smooth'})}}
+let jumping=0;
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;curCat=b.dataset.c;moveInd();const s=document.getElementById('s-'+curCat);if(s){jumping=Date.now();scrollTo({top:s.getBoundingClientRect().top+scrollY-118,behavior:RM?'auto':'smooth'})}});
+addEventListener('scroll',()=>{if(Date.now()-jumping<800)return;let best=null;document.querySelectorAll('.sec').forEach(s=>{if(s.getBoundingClientRect().top<160)best=s});if(best){const id=best.id.slice(2);if(id!==curCat){curCat=id;moveInd()}}},{passive:true});
+addEventListener('resize',()=>moveInd(false));
+
+// ===== 筛选 =====
+$('#fFav').addEventListener('click',e=>{F.fav=!F.fav;e.currentTarget.setAttribute('aria-pressed',F.fav);draw()});
+$('#fMild').addEventListener('click',e=>{F.mild=!F.mild;e.currentTarget.setAttribute('aria-pressed',F.mild);draw()});
+$('#fSort').addEventListener('click',e=>{F.sort=F.sort===0?1:F.sort===1?-1:0;e.currentTarget.setAttribute('aria-pressed',F.sort!==0);e.currentTarget.textContent=F.sort===-1?u('sortD'):u('sortU');draw()});
+$('#q').addEventListener('input',draw);
+function ok(it,q){if(F.fav&&!favs.includes(key(it)))return false;if(F.mild&&it.hot)return false;return !q||[it.zh,it.en,it.ms,it.n,it.gt,it.sec].join(' ').toLowerCase().includes(q)}
+
+// ===== 列表 =====
+const cnt=it=>order.filter(o=>o.ik===key(it)).reduce((a,o)=>a+o.q,0);
+const gText=g=>{const ms=g.split(/ (?=[一-鿿])/)[0];return lang==='zh'?g:lang==='en'?(GHEAD[g]||ms):(/[A-Za-z]/.test(ms)?ms:(GHEAD[g]||g))};
+function stepper(k,c,sm){return `<div class="stp">${c?`<button class="mn" type="button" data-mn="${k}" aria-label="-">${MINUS}</button><b>${c}</b>`:''}<button class="pl" type="button" data-pl="${k}" aria-label="+">${PLUS}</button></div>`}
+function rowHTML(it){const k=key(it),c=cnt(it),p=num(it.p);
+ return `<div class="row" data-open="${k}"><div class="th"><div data-art="${k}"></div>${it.rec?`<span class="tag">${t('rec')}</span>`:''}${it.hot?`<span class="tag hot">${t('hot')}</span>`:''}</div>
+ <div class="info"><span class="nm">${dispName(it)}</span>${lang==='ms'?'':`<span class="ms">${msName(it)}</span>`}
+ <div class="pr"><div class="price"><b>${p===null?it.p:'RM'+f(it.p)}${it.from?`<small>${u('from')}</small>`:''}</b>${fx&&p!==null?`<span>${yuan(p)}</span>`:''}</div>${stepper(k,c)}</div></div></div>`}
+function draw(){const q=$('#q').value.trim().toLowerCase();let n=0;
+ const h=CATS.map(c=>{const its=ITEMS.filter(it=>it.cid===c.id&&ok(it,q));n+=its.length;if(!its.length)return'';
+  let body;if(F.sort)body=its.slice().sort((a,b)=>{const x=num(a.p),y=num(b.p);if(x===null)return 1;if(y===null)return -1;return (x-y)*F.sort}).map(rowHTML).join('');
+  else{const gs=[...new Set(its.map(i=>i.gt))];body=gs.map(g=>(g&&gs.length>1?`<div class="sub">${gText(g)}</div>`:'')+its.filter(i=>i.gt===g).map(rowHTML).join('')).join('')}
+  return `<section class="sec" id="s-${c.id}"><h2>${catName(c)}${lang!=='ms'?`<small>${c.ms}</small>`:''}</h2>${body}</section>`}).join('');
+ $('#out').innerHTML=h;$('#none').hidden=n>0;paint($('#out'));reveal()}
+const rv='IntersectionObserver' in window&&!RM?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');e.target.classList.remove('wait');rv.unobserve(e.target)}}),{rootMargin:'0px 0px -4% 0px'}):null;
+function reveal(){if(!rv)return;let i=0;document.querySelectorAll('#out .row').forEach(r=>{const b=r.getBoundingClientRect();if(b.top<innerHeight)return;r.classList.add('wait');r.style.transitionDelay=(i++%3)*50+'ms';rv.observe(r)})}
+function refreshRow(k){const it=byKey[k];document.querySelectorAll(`#out [data-open="${CSS.escape(k)}"] .stp`).forEach(s=>{s.outerHTML=stepper(k,cnt(it))})}
+$('#out').addEventListener('click',e=>{
+ let b=e.target.closest('[data-pl]');if(b){const it=byKey[b.dataset.pl];addLine(it,{});fly(b.closest('.row').querySelector('.th'));refreshRow(b.dataset.pl);return}
+ b=e.target.closest('[data-mn]');if(b){removeOne(b.dataset.mn);refreshRow(b.dataset.mn);return}
+ b=e.target.closest('[data-open]');if(b)openDetail(b.dataset.open)});
+
+// ===== 点单数据 =====
+const lk=l=>JSON.stringify([l.ik,l.vi,l.si,!!l.ais]);
+function addLine(it,o){const l={ik:key(it),vi:o.vi||0,si:o.si||0,ais:!!o.ais,q:1};const ex=order.find(x=>lk(x)===lk(l));if(ex)ex.q++;else order.push(l);save();drawBar();bump()}
+function removeOne(k){for(let i=order.length-1;i>=0;i--)if(order[i].ik===k){if(--order[i].q<=0)order.splice(i,1);break}save();drawBar()}
+function total(){let s=0,u2=false;order.forEach(l=>{const p=lprice(l);if(p===null)u2=true;else s+=p*l.q});return{s,u:u2}}
+let shown=0,rq;
+function drawBar(){const n=order.reduce((a,l)=>a+l.q,0),{s,u:un}=total();$('#bar').classList.toggle('off',!n);
+ const N=$('#barN');if(N.textContent!=n){N.textContent=n;if(!RM)N.animate([{transform:'translate(-50%,-110%) scale(1.4)',opacity:0},{transform:'translate(-50%,-50%)',opacity:1}],{duration:420,easing:SPRING})}
+ cancelAnimationFrame(rq);const from=shown,t0=performance.now(),D=RM?0:480;const step=now=>{const k=D?Math.min(1,(now-t0)/D):1,e=1-Math.pow(1-k,3),v=from+(s-from)*e;
+  $('#barT').textContent='RM'+f(v)+(un?' +':'');$('#barFx').textContent=fx?yuan(v):'';if(k<1)rq=requestAnimationFrame(step);else shown=s};rq=requestAnimationFrame(step)}
+function bump(){if(RM)return;$('#bagBtn').animate([{transform:'scale(1)'},{transform:'scale(1.25) rotate(-8deg)'},{transform:'scale(1)'}],{duration:480,easing:SPRING})}
+function fly(el){if(RM||!el)return;const a=el.getBoundingClientRect(),bg=$('#bagBtn').getBoundingClientRect();const g=document.createElement('div');g.className='flyer';g.innerHTML=el.querySelector('svg')?el.querySelector('svg').outerHTML:'';
+ Object.assign(g.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});document.body.appendChild(g);const dx=bg.left+bg.width/2-a.left-a.width/2,dy=bg.top+bg.height/2-a.top-a.height/2;
+ g.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.4}px,${dy*.3-70}px) scale(.55)`,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(.1)`,opacity:.5,borderRadius:'99px'}],{duration:700,easing:SMOOTH}).onfinish=()=>g.remove()}
+
+// ===== 面板通用：弹出 / 下拉关闭 =====
+function openOv(ov){ov.hidden=false;const sh=ov.querySelector('.sheet');sh.scrollTop=0;sh.style.transform='';if(RM)return;ov.animate([{opacity:0},{opacity:1}],{duration:240});sh.animate([{transform:'translateY(100%)'},{transform:'none'}],{duration:560,easing:SPRING})}
+function closeOv(ov,cb){if(ov.hidden)return;const sh=ov.querySelector('.sheet');if(RM){ov.hidden=true;cb&&cb();return}const cur=sh.style.transform||'none';
+ sh.animate([{transform:cur},{transform:'translateY(105%)'}],{duration:280,easing:'cubic-bezier(.4,0,1,1)'});ov.animate([{opacity:1},{opacity:0}],{duration:280}).onfinish=()=>{ov.hidden=true;sh.style.transform='';cb&&cb()}}
+[$('#dOv'),$('#oOv')].forEach(ov=>{ov.addEventListener('click',e=>{if(e.target===ov)closeOv(ov)});const sh=ov.querySelector('.sheet'),g=ov.querySelector('.grab');let y0=null,dy=0;
+ g.addEventListener('pointerdown',e=>{y0=e.clientY;dy=0;g.setPointerCapture(e.pointerId)});g.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.max(0,e.clientY-y0);sh.style.transform=`translateY(${dy}px)`});
+ const end=()=>{if(y0===null)return;y0=null;if(dy>100)closeOv(ov);else{sh.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:420,easing:SPRING});sh.style.transform=''}};g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end)});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#rc').hidden)closeRc();else if(!$('#dOv').hidden)closeOv($('#dOv'));else closeOv($('#oOv'))});
+
+// ===== 菜品详情 =====
+let dk=null,dsel={vi:0,si:0,ais:false};
+function drawDetail(){const it=byKey[dk],r=refOf(it),L=LANGS.indexOf(lang),p=num(it.sz?it.sizes[dsel.si].p:it.p),c=cnt(it);
+ const opts=[];if(it.v)opts.push(`<div class="opt"><h4>${u('variant')}</h4><div class="seg">${it.v.map((v,j)=>`<button type="button" data-dv="${j}" aria-pressed="${j===dsel.vi}">${lang==='zh'&&it.vz?it.vz[j]:lang==='en'&&it.ve?it.ve[j]:(t('var')[v]||v)}</button>`).join('')}</div></div>`);
+ if(it.sz&&it.sizes.length>1)opts.push(`<div class="opt"><h4>${u('size')}</h4><div class="seg">${it.sizes.map((z,j)=>`<button type="button" data-ds="${j}" aria-pressed="${j===dsel.si}">${t('size')[z.j]} · RM${f(z.p)}</button>`).join('')}</div></div>`);
+ if(it.sz&&it.isHot&&it.sizes[dsel.si].j<2)opts.push(`<div class="opt"><h4>${u('temp')}</h4><div class="seg"><button type="button" data-da="0" aria-pressed="${!dsel.ais}">${t('hotw')}</button><button type="button" data-da="1" aria-pressed="${dsel.ais}">${t('icew')}</button></div></div>`);
+ $('#dBody').innerHTML=`<div class="big">${svgOf(it)}<span class="note">${u('pic')}</span></div><div class="dbody">
+  <div class="dhead"><div><h3>${dispName(it)}</h3><div class="ms">${msName(it)}</div></div><button class="circ" type="button" data-dfav aria-pressed="${favs.includes(dk)}" style="background:var(--chip);color:var(--red2)">${favs.includes(dk)?'★':'☆'}</button></div>
+  <div class="dprice"><div><b>${p===null?it.p:'RM'+f(p)}</b>${fx&&p!==null?`<span>(${yuan(p)})</span>`:''}</div>${stepper(dk,c)}</div>${opts.join('')}
+  <div class="ref"><h4>${ICO}${u('ref')}</h4><h5>${u('ing')}</h5><div class="ings">${r.ing.map(x=>`<span>${ING[x][L]}</span>`).join('')}</div>
+  <h5>${u('alg')}</h5>${r.alg.length?`<div class="algs">${r.alg.map(a=>`<div><svg width="26" height="26" viewBox="0 0 24 24">${AICON[a]}</svg>${ALG[a][L]}</div>`).join('')}</div>`:`<div class="ings"><span>${u('algNone')}</span></div>`}<small>${u('refNote')}</small></div></div>
+  <button class="addbig" type="button" data-dadd>${u('add')}${p!==null?' · RM'+f(p):''}</button>`}
+function openDetail(k){dk=k;dsel={vi:0,si:0,ais:false};drawDetail();openOv($('#dOv'))}
+$('#dX').addEventListener('click',()=>closeOv($('#dOv')));
+$('#dBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,it=byKey[dk];
+ if('dv' in d)dsel.vi=+d.dv;else if('ds' in d)dsel.si=+d.ds;else if('da' in d)dsel.ais=d.da==='1';
+ else if('dadd' in d||'pl' in d){addLine(it,dsel);fly($('#dBody .big'));toast(t('added')+lname({ik:dk,...dsel}));refreshRow(dk)}
+ else if('mn' in d){removeOne(dk);refreshRow(dk)}
+ else if('dfav' in d){favs=favs.includes(dk)?favs.filter(x=>x!==dk):[...favs,dk];save();if(!RM)b.animate([{transform:'scale(1)'},{transform:'scale(1.35) rotate(-14deg)'},{transform:'scale(1)'}],{duration:500,easing:SPRING})}
+ drawDetail()});
+
+// ===== 我的点单 =====
+function drawOrder(){$('#lines').innerHTML=order.length?order.map((l,i)=>{const it=byKey[l.ik];return `<div class="ln"><div class="tb">${sq(it)}</div><div><b>${lname(l)}</b><div class="ms">${lloc(l)}</div><div class="lc">
+  ${it.v?`<div class="seg">${it.v.map((v,j)=>`<button type="button" data-v="${i}" data-j="${j}" aria-pressed="${j===l.vi}">${lang==='zh'&&it.vz?it.vz[j]:lang==='en'&&it.ve?it.ve[j]:(t('var')[v]||v)}</button>`).join('')}</div>`:''}
+  ${it.sz&&it.sizes.length>1?`<div class="seg">${it.sizes.map((z,j)=>`<button type="button" data-s="${i}" data-j="${j}" aria-pressed="${j===l.si}">${t('size')[z.j]}</button>`).join('')}</div>`:''}
+  ${it.sz&&it.isHot&&it.sizes[l.si].j<2?`<div class="seg"><button type="button" data-ais="${i}" data-j="0" aria-pressed="${!l.ais}">${t('hotw')}</button><button type="button" data-ais="${i}" data-j="1" aria-pressed="${!!l.ais}">${t('icew')}</button></div>`:''}
+  <div class="stp"><button class="mn" type="button" data-m="${i}">${MINUS}</button><b>${l.q}</b><button class="pl" type="button" data-p="${i}">${PLUS}</button></div><span class="lp">${lprice(l)===null?t('market'):'RM'+f(lprice(l)*l.q)}</span></div></div></div>`}).join(''):`<p class="empty">${t('none')}</p>`;
+ $('#optManis').checked=opt.manis;$('#optPedas').checked=opt.pedas;$('#optTak').checked=opt.takpedas;$('#meja').value=opt.meja;document.querySelectorAll('[name=where]').forEach(r=>r.checked=r.value===opt.where)}
+function merge(){const m=[];order.forEach(l=>{const ex=m.find(o=>lk(o)===lk(l));if(ex)ex.q+=l.q;else m.push(l)});order=m}
+$('#lines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;let l,k;
+ if(d.p){order[+d.p].q++;k=order[+d.p].ik}else if(d.m){l=order[+d.m];k=l.ik;if(--l.q<=0)order.splice(+d.m,1)}else if(d.v)order[+d.v].vi=+d.j;else if(d.s)order[+d.s].si=+d.j;else if(d.ais)order[+d.ais].ais=d.j==='1';else return;
+ merge();save();drawOrder();drawBar();if(k)refreshRow(k);if(!order.length)closeOv($('#oOv'))});
+$('#opts').addEventListener('change',()=>{opt.manis=$('#optManis').checked;opt.pedas=$('#optPedas').checked;opt.takpedas=$('#optTak').checked;opt.where=(document.querySelector('[name=where]:checked')||{}).value||'sini';opt.meja=$('#meja').value.replace(/[^0-9A-Za-z]/g,'').slice(0,4);save()});
+$('#meja').addEventListener('input',()=>$('#opts').dispatchEvent(new Event('change')));
+const openOrder=()=>{closeOv($('#dOv'));drawOrder();openOv($('#oOv'))};
+$('#bagBtn').addEventListener('click',openOrder);$('#totBtn').addEventListener('click',openOrder);
+let last=null;$('#clear').addEventListener('click',()=>{last=order;order=[];save();drawBar();draw();closeOv($('#oOv'))});
+
+// ===== 小票（向店员展示） =====
+function openRc(){if(!order.length)return;closeOv($('#dOv'));closeOv($('#oOv'));const n=order.reduce((a,l)=>a+l.q,0),{s,u:un}=total();
+ const ex=[];if(opt.manis&&order.some(l=>byKey[l.ik].sz))ex.push('Air kurang manis');if(opt.takpedas)ex.push('Tak nak pedas');else if(opt.pedas)ex.push('Kurang pedas');ex.push(opt.where==='bungkus'?'Semua bungkus':'Makan sini');if(opt.meja)ex.push('Meja '+opt.meja);
+ $('#paper').innerHTML=`<div class="lab">${u('lab')}</div>`+order.map(l=>`<div class="ri"><div><b>${lname(l)}</b>${lang==='ms'?'':`<small>${lloc(l)}</small>`}</div><em>× ${l.q}</em></div>`).join('')+`<div class="rx">${ex.join(' · ')}</div><div class="rt"><span>Jumlah</span><span>RM ${f(s)}${un?' + harga semasa':''}</span></div>`;
+ $('#rCount').textContent=u('items')(n)+(fx?` · ${yuan(s)}`:'');$('#rc').hidden=false;$('#rc').scrollTop=0;
+ if(!RM){$('#rc').animate([{opacity:0,transform:'scale(1.04)'},{opacity:1,transform:'none'}],{duration:380,easing:SMOOTH});
+  $('#paper').animate([{transform:'translateY(-102%)'},{transform:'translateY(-102%)',offset:.25},{transform:'translateY(4%)',offset:.85},{transform:'none'}],{duration:1500,easing:'cubic-bezier(.45,.05,.3,1)'});
+  $('#rc .thanks').animate([{opacity:0,transform:'translateY(10px)'},{opacity:0,offset:.8},{opacity:1,transform:'none'}],{duration:1900,easing:SMOOTH})}
+ $('#rBack').focus()}
+function closeRc(){const r=$('#rc');if(RM){r.hidden=true;return}r.animate([{opacity:1},{opacity:0,transform:'scale(.98)'}],{duration:220}).onfinish=()=>r.hidden=true}
+$('#goBtn').addEventListener('click',openRc);$('#rBack').addEventListener('click',closeRc);$('#rEdit').addEventListener('click',()=>{closeRc();setTimeout(openOrder,240)});
 
 document.body.insertAdjacentHTML('afterbegin',DEFS);
-drawStatic();drawChips();draw();drawOrder();
+drawStatic();drawTabs();draw();drawBar();
 
 }
 </script>
