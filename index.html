@@ -156,6 +156,7 @@ main{padding:0 0 130px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.row.wait{opacity:1;transform:none}}
 </style>
+<script data-goatcounter="https://famousbistro-jeremy.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <div class="app">
@@ -608,6 +609,11 @@ drawStatic();drawTabs();draw();drawBar();
 if(!chosen())setTimeout(openLang,350);else $('#langBtn').classList.add('hint');
 
 }
+
+/* 访问统计：只记"打开我的点单"和"选了哪种语言"，不记个人信息 */
+function gcEv(path,title){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:path,title:title,event:true})}catch(_){}}
+const _openOv=openOv;openOv=function(ov){if(ov&&ov.id==='oOv')gcEv('open-order','打开我的点单');return _openOv.apply(this,arguments)};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#lOv [data-lang]');if(b)gcEv('lang-'+b.dataset.lang,'选择语言 '+b.dataset.lang)},true);
 </script>
 </body>
 </html>
