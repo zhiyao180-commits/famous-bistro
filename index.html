@@ -769,7 +769,7 @@ const cnt=it=>order.filter(o=>o.ik===key(it)).reduce((a,o)=>a+o.q,0);
 const gText=g=>{const ms=g.split(/ (?=[一-鿿])/)[0];return lang==='zh'?g:lang==='en'?(GHEAD[g]||ms):(/[A-Za-z]/.test(ms)?ms:(GHEAD[g]||g))};
 function stepper(k,c,sm){return `<div class="stp">${c?`<button class="mn" type="button" data-mn="${k}" aria-label="-">${MINUS}</button><b>${c}</b>`:''}<button class="pl" type="button" data-pl="${k}" aria-label="+">${PLUS}</button></div>`}
 function rowHTML(it){const k=key(it),c=cnt(it),p=num(it.p);
- return `<div class="row" data-open="${k}"><div class="th">${photo(it)}${hasPhoto(it)?`<span class="rf">${u('ref2')}</span>`:''}${it.rec?`<span class="tag">${t('rec')}</span>`:''}${it.hot?`<span class="tag hot">${t('hot')}</span>`:''}</div>
+ return `<div class="row" data-open="${k}"><div class="th">${photo(it)}${it.rec?`<span class="tag">${t('rec')}</span>`:''}${it.hot?`<span class="tag hot">${t('hot')}</span>`:''}</div>
  <div class="info"><span class="nm">${dispName(it)}</span>${lang==='ms'?'':`<span class="ms">${msName(it)}</span>`}
  <div class="pr"><div class="price"><b>${p===null?pTxt(it.p):'RM'+f(it.p)}${it.from?`<small>${u('from')}</small>`:''}</b>${fx&&p!==null?`<span>${yuan(p)}</span>`:''}</div>${stepper(k,c)}</div></div></div>`}
 function draw(){const q=$('#q').value.trim().toLowerCase();let n=0;
