@@ -270,7 +270,7 @@ const VZH={Mee:'黄面',Bihun:'米粉','Kuey Teow':'粿条',Maggi:'美极面',Ay
 const T={
 zh:{title:'Famous Nasi Kandar 菜单',intro:'24 小时营业。挑好菜点 ＋，最后把点单出示给服务员就行。',search:'搜菜名，如：炒饭 / goreng / 奶茶',all:'全部',fav:'★ 我的收藏',mild:'不辣',up:'价格 低→高',down:'价格 高→低',empty:'没有符合条件的菜，换个筛选试试。',
  rec:'招牌',hot:'辣',from:'起',ordered:'已点',add:'加入点单',my:'我的点单',none:'还没点菜，在菜单里点 ＋ 加进来。',manis:'饮料少糖',pedas:'少辣',tak:'完全不要辣',sini:'堂食',bungkus:'打包',meja:'桌号',optional:'可不填',
- total:'合计',tax:'含税约',market:'时价',show:'出示给服务员',clear:'清空',undo:'撤销清空',speak:'朗读给服务员听',copy:'复制文字',copied:'已复制',copyfail:'复制失败，可以长按文字复制',
+ total:'合计',tax:'含税约',market:'价格另计',show:'出示给服务员',clear:'清空',undo:'撤销清空',speak:'朗读给服务员听',copy:'复制文字',copied:'已复制',copyfail:'复制失败，可以长按文字复制',
  tapline:'点任意一行可单独朗读那道菜。手机没有马来语语音时会用印尼语读，发音几乎一样。',added:'已加入：',nospeech:'这个浏览器不能朗读，直接把屏幕给服务员看',
  hotw:'热',icew:'冰',size:['小杯','大杯','16oz 杯','特大杯'],var:{Mee:'黄面',Bihun:'米粉','Kuey Teow':'粿条',Maggi:'美极面',Ayam:'鸡',Daging:'牛肉',Udang:'虾',Sotong:'鱿鱼'},
  tipsT:'自己搭一顿',tips:['一顿饭 = 一份主食 + 一杯饮料，想均衡再加一份青菜或一个蛋。','早上常见：印度煎饼、烤面包配半熟蛋、多萨脆饼、原味椰浆饭。','想清淡：汤类、蒸米糕、全麦薄饼，饮料选温开水。','点 ☆ 收藏喜欢的菜，下次在“我的收藏”里找。'],
@@ -278,7 +278,7 @@ zh:{title:'Famous Nasi Kandar 菜单',intro:'24 小时营业。挑好菜点 ＋�
  foot:'图片是按菜名画的示意插画，实际出餐以店里为准。价格为菜单价（RM），以店内结账为准。'},
 en:{title:'Famous Nasi Kandar Menu',intro:'Open 24 hours. Tap ＋ to add dishes, then show your order to the waiter.',search:'Search, e.g. fried rice / goreng / tea',all:'All',fav:'★ Favourites',mild:'Not spicy',up:'Price low→high',down:'Price high→low',empty:'Nothing matches. Try another filter.',
  rec:'Signature',hot:'Spicy',from:'from',ordered:'Added',add:'Add to order',my:'My order',none:'Nothing yet — tap ＋ on a dish to add it.',manis:'Less sugar in drinks',pedas:'Less spicy',tak:'Not spicy at all',sini:'Dine in',bungkus:'Take away',meja:'Table',optional:'optional',
- total:'Total',tax:'incl. tax ≈',market:'market price',show:'Show to waiter',clear:'Clear',undo:'Undo',speak:'Read it out',copy:'Copy text',copied:'Copied',copyfail:'Copy failed — press and hold the text to copy',
+ total:'Total',tax:'incl. tax ≈',market:'price on request',show:'Show to waiter',clear:'Clear',undo:'Undo',speak:'Read it out',copy:'Copy text',copied:'Copied',copyfail:'Copy failed — press and hold the text to copy',
  tapline:'Tap any line to hear just that dish. If your phone has no Malay voice it uses Indonesian, which sounds almost the same.',added:'Added: ',nospeech:'This browser can’t read aloud — just show the screen to the waiter',
  hotw:'Hot',icew:'Iced',size:['Small','Large','16oz cup','Jumbo'],var:{Mee:'Yellow noodles',Bihun:'Rice vermicelli','Kuey Teow':'Flat rice noodles',Maggi:'Maggi noodles',Ayam:'Chicken',Daging:'Beef',Udang:'Prawn',Sotong:'Squid'},
  tipsT:'Build your meal',tips:['A meal = one main + one drink. Add greens or an egg for balance.','Typical breakfast: roti canai, toast with soft-boiled eggs, thosai, plain nasi lemak.','Something light: soups, idli, chapati, with warm water.','Tap ☆ to save dishes you like; find them under “Favourites”.'],
@@ -425,6 +425,7 @@ DRINK.forEach(c=>{CATS.push(c);c.rows.forEach(r=>{const parts=r[0].split(' / '),
   sz:1,sizes,p:sizes[0].p,from:sizes.length>1,hot:false,drink:true,isHot:c.id!=='juice'&&(r[2]!==''||r[3]!=='')};
  it.en=enName(it);it.ve=it.v&&it.en.split(' / ').length===it.v.length?it.en.split(' / '):null;ITEMS.push(it)})});
 const num=p=>typeof p==='number'?p:(parseFloat(p)||null);
+const pTxt=p=>p==='按款'?({zh:'按款式',en:'Price varies',ms:'Ikut jenis'}[lang]||p):p;
 const key=it=>it.cid+'|'+it.ms+'|'+it.gt;
 const byKey={};ITEMS.forEach(it=>byKey[key(it)]=it);
 
@@ -770,7 +771,7 @@ function stepper(k,c,sm){return `<div class="stp">${c?`<button class="mn" type="
 function rowHTML(it){const k=key(it),c=cnt(it),p=num(it.p);
  return `<div class="row" data-open="${k}"><div class="th">${photo(it)}${hasPhoto(it)?`<span class="rf">${u('ref2')}</span>`:''}${it.rec?`<span class="tag">${t('rec')}</span>`:''}${it.hot?`<span class="tag hot">${t('hot')}</span>`:''}</div>
  <div class="info"><span class="nm">${dispName(it)}</span>${lang==='ms'?'':`<span class="ms">${msName(it)}</span>`}
- <div class="pr"><div class="price"><b>${p===null?it.p:'RM'+f(it.p)}${it.from?`<small>${u('from')}</small>`:''}</b>${fx&&p!==null?`<span>${yuan(p)}</span>`:''}</div>${stepper(k,c)}</div></div></div>`}
+ <div class="pr"><div class="price"><b>${p===null?pTxt(it.p):'RM'+f(it.p)}${it.from?`<small>${u('from')}</small>`:''}</b>${fx&&p!==null?`<span>${yuan(p)}</span>`:''}</div>${stepper(k,c)}</div></div></div>`}
 function draw(){const q=$('#q').value.trim().toLowerCase();let n=0;
  const h=CATS.map(c=>{const its=ITEMS.filter(it=>it.cid===c.id&&ok(it,q));n+=its.length;if(!its.length)return'';
   let body;if(F.sort)body=its.slice().sort((a,b)=>{const x=num(a.p),y=num(b.p);if(x===null)return 1;if(y===null)return -1;return (x-y)*F.sort}).map(rowHTML).join('');
@@ -781,7 +782,7 @@ const rv='IntersectionObserver' in window&&!RM?new IntersectionObserver(es=>es.f
 function reveal(){if(!rv)return;let i=0;document.querySelectorAll('#out .row').forEach(r=>{const b=r.getBoundingClientRect();if(b.top<innerHeight)return;r.classList.add('wait');r.style.transitionDelay=(i++%3)*50+'ms';rv.observe(r)})}
 function refreshRow(k){const it=byKey[k];document.querySelectorAll(`#out [data-open="${CSS.escape(k)}"] .stp`).forEach(s=>{s.outerHTML=stepper(k,cnt(it))})}
 $('#out').addEventListener('click',e=>{
- let b=e.target.closest('[data-pl]');if(b){const it=byKey[b.dataset.pl];addLine(it,{});fly(b.closest('.row').querySelector('.th'));refreshRow(b.dataset.pl);return}
+ let b=e.target.closest('[data-pl]');if(b){const it=byKey[b.dataset.pl];if((it.v&&it.v.length>1)||(it.sz&&it.sizes&&it.sizes.length>1)){openDetail(b.dataset.pl);return}addLine(it,{});fly(b.closest('.row').querySelector('.th'));refreshRow(b.dataset.pl);return}
  b=e.target.closest('[data-mn]');if(b){removeOne(b.dataset.mn);refreshRow(b.dataset.mn);return}
  b=e.target.closest('[data-open]');if(b)openDetail(b.dataset.open)});
 
@@ -794,7 +795,7 @@ let shown=0,rq;
 function drawBar(){const n=order.reduce((a,l)=>a+l.q,0),{s,u:un}=total();$('#bar').classList.toggle('off',!n);
  const N=$('#barN');if(N.textContent!=n){N.textContent=n;if(!RM)N.animate([{transform:'translate(-50%,-110%) scale(1.4)',opacity:0},{transform:'translate(-50%,-50%)',opacity:1}],{duration:420,easing:SPRING})}
  cancelAnimationFrame(rq);const from=shown,t0=performance.now(),D=RM?0:480;const step=now=>{const k=D?Math.min(1,(now-t0)/D):1,e=1-Math.pow(1-k,3),v=from+(s-from)*e;
-  $('#barT').textContent='RM'+f(v)+(un?' +':'');if(k<1)rq=requestAnimationFrame(step);else shown=s};rq=requestAnimationFrame(step)}
+  $('#barT').textContent=(s===0&&un)?t('market'):'RM'+f(v)+(un?' +':'');if(k<1)rq=requestAnimationFrame(step);else shown=s};rq=requestAnimationFrame(step)}
 function bump(){if(RM)return;$('#bagBtn').animate([{transform:'scale(1)'},{transform:'scale(1.25) rotate(-8deg)'},{transform:'scale(1)'}],{duration:480,easing:SPRING})}
 function fly(el){if(RM||!el)return;const a=el.getBoundingClientRect(),bg=$('#bagBtn').getBoundingClientRect();const g=document.createElement('div');g.className='flyer';g.innerHTML=el.querySelector('img,.ph0')?el.querySelector('img,.ph0').outerHTML:'';
  Object.assign(g.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});document.body.appendChild(g);const dx=bg.left+bg.width/2-a.left-a.width/2,dy=bg.top+bg.height/2-a.top-a.height/2;
@@ -817,7 +818,7 @@ function drawDetail(){const it=byKey[dk],r=refOf(it),L=LANGS.indexOf(lang),p=num
  if(it.sz&&it.isHot&&it.sizes[dsel.si].j<2)opts.push(`<div class="opt"><h4>${u('temp')}</h4><div class="seg"><button type="button" data-da="0" aria-pressed="${!dsel.ais}">${t('hotw')}</button><button type="button" data-da="1" aria-pressed="${dsel.ais}">${t('icew')}</button></div></div>`);
  $('#dBody').innerHTML=`<div class="big">${photo(it)}${hasPhoto(it)?`<span class="note">${u('pic')}</span>`:''}</div><div class="dbody">
   <div class="dhead"><div><h3>${dispName(it)}</h3><div class="ms">${msName(it)}</div></div><button class="circ" type="button" data-dfav aria-pressed="${favs.includes(dk)}" style="background:var(--chip);color:var(--red2)">${favs.includes(dk)?'★':'☆'}</button></div>
-  <div class="dprice"><div><b>${p===null?it.p:'RM'+f(p)}</b>${fx&&p!==null?`<span>(${yuan(p)})</span>`:''}</div>${stepper(dk,c)}</div>${opts.join('')}
+  <div class="dprice"><div><b>${p===null?pTxt(it.p):'RM'+f(p)}</b>${fx&&p!==null?`<span>(${yuan(p)})</span>`:''}</div>${stepper(dk,c)}</div>${opts.join('')}
   <div class="ref"><h4>${ICO}${u('ref')}</h4><h5>${u('ing')}</h5><div class="ings">${r.ing.map(x=>`<span>${ING[x][L]}</span>`).join('')}</div>
   <h5>${u('alg')}</h5>${r.alg.length?`<div class="algs">${r.alg.map(a=>`<div><svg width="26" height="26" viewBox="0 0 24 24">${AICON[a]}</svg>${ALG[a][L]}</div>`).join('')}</div>`:`<div class="ings"><span>${u('algNone')}</span></div>`}<small>${u('refNote')}</small></div></div>
   <button class="addbig" type="button" data-dadd>${u('add')}${p!==null?' · RM'+f(p):''}</button>`}
@@ -850,7 +851,7 @@ let last=null;$('#clear').addEventListener('click',()=>{last=order;order=[];save
 // ===== 小票（向店员展示） =====
 function openRc(){if(!order.length)return;closeOv($('#dOv'));closeOv($('#oOv'));const n=order.reduce((a,l)=>a+l.q,0),{s,u:un}=total();
  const ex=[];if(opt.manis&&order.some(l=>byKey[l.ik].sz))ex.push('Air kurang manis');if(opt.takpedas)ex.push('Tak nak pedas');else if(opt.pedas)ex.push('Kurang pedas');ex.push(opt.where==='bungkus'?'Semua bungkus':'Makan sini');if(opt.meja)ex.push('Meja '+opt.meja);
- $('#paper').innerHTML=`<div class="lab">${u('lab')}</div>`+order.map(l=>`<div class="ri"><div><b>${lname(l)}</b>${lang==='ms'?'':`<small>${lloc(l)}</small>`}</div><em>× ${l.q}</em></div>`).join('')+`<div class="rx">${ex.join(' · ')}</div><div class="rt"><span>Jumlah</span><span>RM ${f(s)}${un?' + harga semasa':''}</span></div>`;
+ $('#paper').innerHTML=`<div class="lab">${u('lab')}</div>`+order.map(l=>`<div class="ri"><div><b>${lname(l)}</b>${lang==='ms'?'':`<small>${lloc(l)}</small>`}</div><em>× ${l.q}</em></div>`).join('')+`<div class="rx">${ex.join(' · ')}</div><div class="rt"><span>Jumlah</span><span>${s===0&&un?'Harga semasa':`RM ${f(s)}${un?' + harga semasa':''}`}</span></div>`;
  $('#rCount').textContent=u('items')(n)+(fx?` · ${yuan(s)}`:'');$('#rc').hidden=false;$('#rc').scrollTop=0;
  if(!RM){$('#rc').animate([{opacity:0,transform:'scale(1.04)'},{opacity:1,transform:'none'}],{duration:380,easing:SMOOTH});
   $('#paper').animate([{transform:'translateY(-102%)'},{transform:'translateY(-102%)',offset:.25},{transform:'translateY(4%)',offset:.85},{transform:'none'}],{duration:1500,easing:'cubic-bezier(.45,.05,.3,1)'});
