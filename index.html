@@ -133,6 +133,7 @@ main{padding:0 0 130px}
 .ri b{display:block;font-size:clamp(20px,5.5vw,24px);font-weight:900;line-height:1.2}.ri small{display:block;color:#8c7d79;font-size:13px;margin-top:3px}
 .ri em{font-style:normal;font-weight:900;font-size:22px;white-space:nowrap}
 .rx{padding:12px 0 0;font-weight:700;font-size:16px}
+.rsst{text-align:right;font-size:11px;opacity:.6;margin-top:4px;letter-spacing:.02em}
 .rt{display:flex;justify-content:space-between;padding-top:10px;font-size:15px;color:#6e1022;font-weight:900}
 .thanks{text-align:center;margin:28px auto 0;max-width:480px}.thanks b{font-size:20px}.thanks p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .rbar{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,100%);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 20px max(14px,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--page) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:22px 22px 0 0}
@@ -275,7 +276,7 @@ zh:{title:'Famous Nasi Kandar 菜单',intro:'24 小时营业。挑好菜点 ＋�
  hotw:'热',icew:'冰',size:['小杯','大杯','16oz 杯','特大杯'],var:{Mee:'黄面',Bihun:'米粉','Kuey Teow':'粿条',Maggi:'美极面',Ayam:'鸡',Daging:'牛肉',Udang:'虾',Sotong:'鱿鱼'},
  tipsT:'自己搭一顿',tips:['一顿饭 = 一份主食 + 一杯饮料，想均衡再加一份青菜或一个蛋。','早上常见：印度煎饼、烤面包配半熟蛋、多萨脆饼、原味椰浆饭。','想清淡：汤类、蒸米糕、全麦薄饼，饮料选温开水。','点 ☆ 收藏喜欢的菜，下次在“我的收藏”里找。'],
  cheatT:'点餐小抄（马来语）',cheat:[['Kurang manis','少糖'],['Tak nak pedas','不要辣'],['Bungkus','打包'],['Makan sini','堂食'],['Ais','加冰'],['Panas','热的']],
- foot:'图片是按菜名画的示意插画，实际出餐以店里为准。价格为菜单价（RM），以店内结账为准。'},
+ foot:'菜品图片仅供参考，实际出餐以店里为准。价格为菜单价（RM），未含 SST，以店内结账为准。'},
 en:{title:'Famous Nasi Kandar Menu',intro:'Open 24 hours. Tap ＋ to add dishes, then show your order to the waiter.',search:'Search, e.g. fried rice / goreng / tea',all:'All',fav:'★ Favourites',mild:'Not spicy',up:'Price low→high',down:'Price high→low',empty:'Nothing matches. Try another filter.',
  rec:'Signature',hot:'Spicy',from:'from',ordered:'Added',add:'Add to order',my:'My order',none:'Nothing yet — tap ＋ on a dish to add it.',manis:'Less sugar in drinks',pedas:'Less spicy',tak:'Not spicy at all',sini:'Dine in',bungkus:'Take away',meja:'Table',optional:'optional',
  total:'Total',tax:'incl. tax ≈',market:'price on request',show:'Show to waiter',clear:'Clear',undo:'Undo',speak:'Read it out',copy:'Copy text',copied:'Copied',copyfail:'Copy failed — press and hold the text to copy',
@@ -283,14 +284,14 @@ en:{title:'Famous Nasi Kandar Menu',intro:'Open 24 hours. Tap ＋ to add dishes,
  hotw:'Hot',icew:'Iced',size:['Small','Large','16oz cup','Jumbo'],var:{Mee:'Yellow noodles',Bihun:'Rice vermicelli','Kuey Teow':'Flat rice noodles',Maggi:'Maggi noodles',Ayam:'Chicken',Daging:'Beef',Udang:'Prawn',Sotong:'Squid'},
  tipsT:'Build your meal',tips:['A meal = one main + one drink. Add greens or an egg for balance.','Typical breakfast: roti canai, toast with soft-boiled eggs, thosai, plain nasi lemak.','Something light: soups, idli, chapati, with warm water.','Tap ☆ to save dishes you like; find them under “Favourites”.'],
  cheatT:'Useful Malay phrases',cheat:[['Kurang manis','less sugar'],['Tak nak pedas','not spicy'],['Bungkus','take away'],['Makan sini','dine in'],['Ais','iced'],['Panas','hot']],
- foot:'Pictures are illustrations drawn from the dish names; the real dish may look different. Prices are menu prices in RM; the final bill is set by the restaurant.'},
+ foot:'Pictures are for reference only; the real dish may look different. Prices are menu prices in RM, excluding SST; the final bill is set by the restaurant.'},
 ms:{title:'Menu Famous Nasi Kandar',intro:'Dibuka 24 jam. Tekan ＋ untuk pilih makanan, kemudian tunjuk pesanan kepada pelayan.',search:'Cari, cth. nasi goreng / teh',all:'Semua',fav:'★ Kegemaran',mild:'Tak pedas',up:'Harga rendah→tinggi',down:'Harga tinggi→rendah',empty:'Tiada padanan. Cuba tapis lain.',
  rec:'Pilihan',hot:'Pedas',from:'dari',ordered:'Dipilih',add:'Tambah',my:'Pesanan saya',none:'Belum ada pesanan — tekan ＋ pada menu.',manis:'Air kurang manis',pedas:'Kurang pedas',tak:'Tak nak pedas',sini:'Makan sini',bungkus:'Bungkus',meja:'Meja',optional:'pilihan',
  total:'Jumlah',tax:'termasuk cukai ≈',market:'harga semasa',show:'Tunjuk kepada pelayan',clear:'Kosongkan',undo:'Batal',speak:'Bacakan',copy:'Salin teks',copied:'Disalin',copyfail:'Gagal menyalin — tekan lama pada teks',
  tapline:'Tekan mana-mana baris untuk dengar satu hidangan.',added:'Ditambah: ',nospeech:'Pelayar ini tidak boleh membaca — tunjukkan skrin kepada pelayan',
  hotw:'Panas',icew:'Ais',size:['Kecil','Besar','Ais Cup','Jumbo'],var:{Mee:'Mee',Bihun:'Bihun','Kuey Teow':'Kuey Teow',Maggi:'Maggi',Ayam:'Ayam',Daging:'Daging',Udang:'Udang',Sotong:'Sotong'},
  tipsT:'Idea hidangan',tips:['Satu hidangan = makanan utama + minuman. Tambah sayur atau telur supaya seimbang.','Sarapan biasa: roti canai, roti bakar dengan telur separuh masak, tosai, nasi lemak biasa.','Nak yang ringan: sup, idli, capati, dengan air suam.','Tekan ☆ untuk simpan hidangan kegemaran.'],
- cheatT:'',cheat:[],foot:'Gambar ialah ilustrasi berdasarkan nama hidangan. Harga ialah harga menu dalam RM; bil akhir ditentukan oleh kedai.'}};
+ cheatT:'',cheat:[],foot:'Gambar untuk rujukan sahaja. Harga ialah harga menu dalam RM, tidak termasuk SST; bil akhir ditentukan oleh kedai.'}};
 const CN={nl:{zh:'椰浆饭',en:'Nasi Lemak'},roti:{zh:'煎饼·馕',en:'Roti & Breads'},india:{zh:'南印早点',en:'South Indian'},mamak:{zh:'嘛嘛炒',en:'Mamak Fried'},toast:{zh:'烤面包',en:'Toast'},korea:{zh:'火鸡面·罗惹',en:'Korean & Rojak'},
  ngm:{zh:'马来炒饭·汤',en:'Malay Rice & Soup'},mm:{zh:'马来炒面',en:'Malay Noodles'},lauk:{zh:'马来配菜',en:'Malay Dishes'},teh:{zh:'茶·咖啡',en:'Tea & Coffee'},kopi:{zh:'特调·汽水',en:'Specials & Soft Drinks'},juice:{zh:'果汁·刨冰',en:'Juice & ABC'}};
 const CNOTE={nl:'Rice cooked in coconut milk with sambal, anchovies, peanuts, egg and cucumber — Malaysia’s national dish.',roti:'Roti canai is hand-tossed flatbread, served with curry for dipping.',india:'Thosai is a crispy fermented rice crepe; uthappam is the thick version; appam is a bowl-shaped crepe.',
@@ -734,7 +735,7 @@ function drawStatic(){document.documentElement.lang=lang==='zh'?'zh-CN':lang;
  $('#fFav').textContent=u('fav');$('#fMild').textContent=u('mild');$('#fSort').textContent=F.sort===-1?u('sortD'):u('sortU');
  $('#goTxt').textContent=u('go');$('#oT').textContent=u('order');$('#clear').textContent=u('clear');$('#rSub').textContent=u('rSub');$('#rThx').textContent=u('thx');$('#rEdit').textContent=u('edit');
  $('#lManis').textContent=t('manis');$('#lPedas').textContent=t('pedas');$('#lTak').textContent=t('tak');$('#lSini').textContent=t('sini');$('#lBungkus').textContent=t('bungkus');$('#lMeja').textContent=t('meja');$('#meja').placeholder=t('optional');
- $('#foot').textContent=(lang==='zh'?'价格为菜单价（RM），以店内结账为准':lang==='en'?'Menu prices in RM; the final bill is set by the restaurant':'Harga menu dalam RM; bil akhir ditentukan oleh kedai');
+ $('#foot').textContent=t('foot');
 }
 const LANGS=['zh','en','ms'];
 function openLang(){$('#lOv').hidden=false;$('#lOv').querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-current',b.dataset.lang===lang));
@@ -851,7 +852,7 @@ let last=null;$('#clear').addEventListener('click',()=>{last=order;order=[];save
 // ===== 小票（向店员展示） =====
 function openRc(){if(!order.length)return;closeOv($('#dOv'));closeOv($('#oOv'));const n=order.reduce((a,l)=>a+l.q,0),{s,u:un}=total();
  const ex=[];if(opt.manis&&order.some(l=>byKey[l.ik].sz))ex.push('Air kurang manis');if(opt.takpedas)ex.push('Tak nak pedas');else if(opt.pedas)ex.push('Kurang pedas');ex.push(opt.where==='bungkus'?'Semua bungkus':'Makan sini');if(opt.meja)ex.push('Meja '+opt.meja);
- $('#paper').innerHTML=`<div class="lab">${u('lab')}</div>`+order.map(l=>`<div class="ri"><div><b>${lname(l)}</b>${lang==='ms'?'':`<small>${lloc(l)}</small>`}</div><em>× ${l.q}</em></div>`).join('')+`<div class="rx">${ex.join(' · ')}</div><div class="rt"><span>Jumlah</span><span>${s===0&&un?'Harga semasa':`RM ${f(s)}${un?' + harga semasa':''}`}</span></div>`;
+ $('#paper').innerHTML=`<div class="lab">${u('lab')}</div>`+order.map(l=>`<div class="ri"><div><b>${lname(l)}</b>${lang==='ms'?'':`<small>${lloc(l)}</small>`}</div><em>× ${l.q}</em></div>`).join('')+`<div class="rx">${ex.join(' · ')}</div><div class="rt"><span>Jumlah</span><span>${s===0&&un?'Harga semasa':`RM ${f(s)}${un?' + harga semasa':''}`}</span></div><div class="rsst">Harga belum termasuk SST${lang==='ms'?'':` · ${lang==='zh'?'价格未含 SST':'Prices exclude SST'}`}</div>`;
  $('#rCount').textContent=u('items')(n)+(fx?` · ${yuan(s)}`:'');$('#rc').hidden=false;$('#rc').scrollTop=0;
  if(!RM){$('#rc').animate([{opacity:0,transform:'scale(1.04)'},{opacity:1,transform:'none'}],{duration:380,easing:SMOOTH});
   $('#paper').animate([{transform:'translateY(-102%)'},{transform:'translateY(-102%)',offset:.25},{transform:'translateY(4%)',offset:.85},{transform:'none'}],{duration:1500,easing:'cubic-bezier(.45,.05,.3,1)'});
